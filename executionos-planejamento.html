@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ExecutionOS — Planejamento do Ciclo</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Syne:wght@600;700;800&display=swap');
+:root {
+  --bg:#0d0d0d;--surface:#141414;--surface2:#1a1a1a;--surface3:#202020;
+  --border:#242424;--border2:#2e2e2e;--text:#e8e8e8;--muted:#666;--muted2:#444;
+  --green:#22c55e;--green-dim:rgba(34,197,94,0.12);--red:#ef4444;--red-dim:rgba(239,68,68,0.12);
+  --yellow:#f59e0b;--yellow-dim:rgba(245,158,11,0.12);--blue:#3b82f6;--blue-dim:rgba(59,130,246,0.12);
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+html,body{height:100%;}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;display:flex;height:100vh;overflow:hidden;}
+.sidebar{width:220px;min-width:220px;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;}
+.sidebar-logo{padding:24px 20px 20px;border-bottom:1px solid var(--border);}
+.logo-text{font-family:'Syne',sans-serif;font-size:17px;font-weight:800;letter-spacing:-0.02em;}
+.logo-text span{color:var(--green);}
+.logo-sub{font-size:10px;color:var(--muted);letter-spacing:0.08em;text-transform:uppercase;margin-top:2px;}
+.sidebar-nav{flex:1;padding:16px 12px;display:flex;flex-direction:column;gap:2px;}
+.nav-section{font-size:9px;letter-spacing:0.15em;text-transform:uppercase;color:var(--muted2);padding:12px 8px 6px;font-weight:600;}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:6px;cursor:pointer;color:var(--muted);font-size:13px;font-weight:500;transition:all 0.15s;position:relative;}
+.nav-item:hover{background:var(--surface2);color:var(--text);}
+.nav-item.active{background:var(--surface2);color:var(--text);}
+.nav-item.active::before{content:'';position:absolute;left:0;top:6px;bottom:6px;width:2px;background:var(--green);border-radius:2px;}
+.nav-icon{font-size:15px;width:18px;text-align:center;}
+.nav-badge{margin-left:auto;background:var(--red);color:white;font-size:9px;font-weight:700;padding:2px 6px;border-radius:10px;}
+.sidebar-footer{padding:16px 12px;border-top:1px solid var(--border);}
+.user-card{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:6px;cursor:pointer;}
+.user-avatar{width:30px;height:30px;background:linear-gradient(135deg,#22c55e,#16a34a);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:white;flex-shrink:0;}
+.user-name{font-size:12px;font-weight:600;color:var(--text);}
+.user-role{font-size:10px;color:var(--muted);}
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;}
+.topbar{height:56px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 28px;background:var(--surface);flex-shrink:0;}
+.topbar-title{font-family:'Syne',sans-serif;font-size:15px;font-weight:700;}
+.topbar-right{display:flex;align-items:center;gap:10px;}
+.btn-primary{background:var(--green);color:#000;border:none;padding:8px 16px;border-radius:6px;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:700;cursor:pointer;transition:opacity 0.15s;display:flex;align-items:center;gap:6px;}
+.btn-primary:hover{opacity:0.85;}
+.btn-outline{background:transparent;color:var(--text);border:1px solid var(--border2);padding:8px 16px;border-radius:6px;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:600;cursor:pointer;transition:all 0.15s;display:flex;align-items:center;gap:6px;}
+.btn-outline:hover{background:var(--surface2);}
+.content{flex:1;overflow-y:auto;padding:24px 28px;display:flex;flex-direction:column;gap:20px;}
+.content::-webkit-scrollbar{width:4px;}
+.content::-webkit-scrollbar-thumb{background:var(--border2);border-radius:4px;}
+
+/* Cycle header */
+.cycle-header{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:20px 24px;display:flex;align-items:center;justify-content:space-between;}
+.cycle-info{display:flex;align-items:center;gap:20px;}
+.cycle-title{font-family:'Syne',sans-serif;font-size:18px;font-weight:800;letter-spacing:-0.02em;}
+.cycle-period{font-size:12px;color:var(--muted);margin-top:3px;}
+.cycle-badge{background:var(--green-dim);border:1px solid rgba(34,197,94,0.25);color:var(--green);font-size:11px;font-weight:700;padding:5px 12px;border-radius:20px;}
+.cycle-stats{display:flex;gap:24px;}
+.cycle-stat{text-align:center;}
+.cycle-stat-value{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;}
+.cycle-stat-label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;}
+
+/* Budget overview */
+.budget-overview{display:grid;grid-template-columns:300px 1fr;gap:16px;}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:10px;overflow:hidden;}
+.panel-header{padding:14px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.panel-title{font-family:'Syne',sans-serif;font-size:13px;font-weight:700;display:flex;align-items:center;gap:8px;}
+
+/* Budget donut */
+.donut-wrap{padding:24px;display:flex;flex-direction:column;align-items:center;gap:16px;}
+.donut-svg{width:160px;height:160px;}
+.donut-center{text-align:center;}
+.donut-value{font-family:'Syne',sans-serif;font-size:26px;font-weight:800;color:var(--text);}
+.donut-label{font-size:11px;color:var(--muted);}
+.donut-legend{width:100%;display:flex;flex-direction:column;gap:8px;}
+.legend-item{display:flex;align-items:center;justify-content:space-between;font-size:12px;}
+.legend-dot{width:8px;height:8px;border-radius:2px;margin-right:8px;flex-shrink:0;}
+.legend-name{flex:1;color:var(--muted);}
+.legend-value{font-weight:600;}
+
+/* Person allocation grid */
+.person-grid{display:flex;flex-direction:column;gap:1px;background:var(--border);}
+.person-alloc-row{background:var(--surface);display:grid;grid-template-columns:180px 1fr 120px 100px 80px;align-items:center;gap:16px;padding:14px 20px;transition:background 0.12s;}
+.person-alloc-row:hover{background:var(--surface2);}
+.person-alloc-row.header{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;font-weight:600;cursor:default;}
+.person-alloc-row.header:hover{background:var(--surface);}
+.person-info{display:flex;align-items:center;gap:10px;}
+.person-avatar-sm{width:28px;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:white;flex-shrink:0;}
+.person-name-sm{font-size:13px;font-weight:500;}
+.person-role-sm{font-size:11px;color:var(--muted);}
+
+/* Editable input */
+.editable{background:var(--surface2);border:1px solid var(--border2);border-radius:6px;padding:6px 10px;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:600;color:var(--text);outline:none;width:100%;transition:border-color 0.15s;}
+.editable:focus{border-color:var(--green);}
+
+/* Progress */
+.alloc-bar{height:5px;background:var(--surface3);border-radius:3px;overflow:hidden;margin-top:4px;}
+.alloc-fill{height:100%;border-radius:3px;transition:width 0.5s ease;}
+.alloc-pct{font-size:10px;color:var(--muted);margin-top:2px;}
+
+/* Goals section */
+.goals-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.goal-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:20px;}
+.goal-card-title{font-family:'Syne',sans-serif;font-size:13px;font-weight:700;margin-bottom:16px;display:flex;align-items:center;gap:8px;}
+.goal-item{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);font-size:13px;}
+.goal-item:last-child{border-bottom:none;}
+.goal-label{color:var(--muted);}
+.goal-input{background:var(--surface2);border:1px solid var(--border2);border-radius:5px;padding:5px 10px;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:600;color:var(--text);outline:none;width:120px;text-align:right;transition:border-color 0.15s;}
+.goal-input:focus{border-color:var(--green);}
+
+/* Timeline */
+.timeline-plan{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;}
+.week-card{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:16px;}
+.week-card.current{border-color:var(--green);}
+.week-num{font-size:10px;text-transform:uppercase;letter-spacing:0.1em;color:var(--muted);font-weight:600;margin-bottom:6px;}
+.week-card.current .week-num{color:var(--green);}
+.week-dates{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;margin-bottom:12px;}
+.week-focus{font-size:12px;color:var(--muted);line-height:1.5;}
+.week-add{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--muted);margin-top:10px;cursor:pointer;padding:6px 8px;border-radius:5px;border:1px dashed var(--border2);transition:all 0.15s;}
+.week-add:hover{border-color:var(--green);color:var(--green);}
+
+/* Status bar */
+.status-bar{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px 24px;display:flex;align-items:center;justify-content:space-between;gap:20px;}
+.status-item{display:flex;align-items:center;gap:8px;font-size:13px;}
+.status-dot{width:8px;height:8px;border-radius:50%;}
+
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+.panel,.goal-card,.cycle-header{animation:fadeIn 0.4s ease both;}
+</style>
+</head>
+<body>
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-text">Execution<span>OS</span></div>
+    <div class="logo-sub">Painel do Gestor</div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section">Principal</div>
+    <div class="nav-item"><span class="nav-icon">⬛</span> Dashboard</div>
+    <div class="nav-item"><span class="nav-icon">👥</span> Time</div>
+    <div class="nav-item active"><span class="nav-icon">📋</span> Planejamento</div>
+    <div class="nav-item"><span class="nav-icon">💰</span> Verba</div>
+    <div class="nav-section">Acompanhamento</div>
+    <div class="nav-item"><span class="nav-icon">✅</span> Tarefas</div>
+    <div class="nav-item"><span class="nav-icon">⚡</span> Alertas <span class="nav-badge">3</span></div>
+    <div class="nav-item"><span class="nav-icon">📊</span> Relatórios</div>
+    <div class="nav-item"><span class="nav-icon">💬</span> WhatsApp</div>
+    <div class="nav-section">Config</div>
+    <div class="nav-item"><span class="nav-icon">⚙️</span> Configurações</div>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="user-card">
+      <div class="user-avatar">RL</div>
+      <div><div class="user-name">Rafael Lopes</div><div class="user-role">Diretor Comercial</div></div>
+    </div>
+  </div>
+</aside>
+
+<main class="main">
+  <div class="topbar">
+    <div class="topbar-title">Planejamento do Ciclo</div>
+    <div class="topbar-right">
+      <div style="font-size:12px;color:var(--muted);background:var(--surface2);border:1px solid var(--border);padding:6px 12px;border-radius:6px;">Ciclo: Maio 2026</div>
+      <button class="btn-outline">← Ciclo anterior</button>
+      <button class="btn-primary" onclick="activateCycle()">🚀 Ativar ciclo e enviar missões</button>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- Cycle header -->
+    <div class="cycle-header">
+      <div class="cycle-info">
+        <div>
+          <div class="cycle-title">Maio 2026</div>
+          <div class="cycle-period">01 Mai — 31 Mai · 31 dias · 6 vendedores</div>
+        </div>
+        <span class="cycle-badge">⚡ Ciclo ativo</span>
+      </div>
+      <div class="cycle-stats">
+        <div class="cycle-stat"><div class="cycle-stat-value" style="color:var(--green)">R$89.4k</div><div class="cycle-stat-label">Verba total</div></div>
+        <div class="cycle-stat"><div class="cycle-stat-value" style="color:var(--yellow)">47</div><div class="cycle-stat-label">Tarefas criadas</div></div>
+        <div class="cycle-stat"><div class="cycle-stat-value">6</div><div class="cycle-stat-label">Vendedores</div></div>
+        <div class="cycle-stat"><div class="cycle-stat-value" style="color:var(--blue)">15</div><div class="cycle-stat-label">Clientes-foco</div></div>
+      </div>
+    </div>
+
+    <!-- Budget + Allocation -->
+    <div class="budget-overview">
+
+      <!-- Donut -->
+      <div class="panel">
+        <div class="panel-header"><div class="panel-title">💰 Verba por Canal</div></div>
+        <div class="donut-wrap">
+          <div style="position:relative;width:160px;height:160px;">
+            <svg class="donut-svg" viewBox="0 0 160 160">
+              <circle cx="80" cy="80" r="60" fill="none" stroke="#1a1a1a" stroke-width="20"/>
+              <circle cx="80" cy="80" r="60" fill="none" stroke="#22c55e" stroke-width="20" stroke-dasharray="150 227" stroke-dashoffset="0" transform="rotate(-90 80 80)"/>
+              <circle cx="80" cy="80" r="60" fill="none" stroke="#3b82f6" stroke-width="20" stroke-dasharray="90 287" stroke-dashoffset="-150" transform="rotate(-90 80 80)"/>
+              <circle cx="80" cy="80" r="60" fill="none" stroke="#f59e0b" stroke-width="20" stroke-dasharray="60 317" stroke-dashoffset="-240" transform="rotate(-90 80 80)"/>
+              <circle cx="80" cy="80" r="60" fill="none" stroke="#8b5cf6" stroke-width="20" stroke-dasharray="77 300" stroke-dashoffset="-300" transform="rotate(-90 80 80)"/>
+            </svg>
+            <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;">
+              <div class="donut-value">R$89k</div>
+              <div class="donut-label">total</div>
+            </div>
+          </div>
+          <div class="donut-legend">
+            <div class="legend-item"><div style="display:flex;align-items:center"><div class="legend-dot" style="background:#22c55e"></div><span class="legend-name">Trade Marketing</span></div><span class="legend-value">R$38k</span></div>
+            <div class="legend-item"><div style="display:flex;align-items:center"><div class="legend-dot" style="background:#3b82f6"></div><span class="legend-name">Força de Vendas</span></div><span class="legend-value">R$28k</span></div>
+            <div class="legend-item"><div style="display:flex;align-items:center"><div class="legend-dot" style="background:#f59e0b"></div><span class="legend-name">E-commerce</span></div><span class="legend-value">R$15k</span></div>
+            <div class="legend-item"><div style="display:flex;align-items:center"><div class="legend-dot" style="background:#8b5cf6"></div><span class="legend-name">Distribuidores</span></div><span class="legend-value">R$8.4k</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Person allocation -->
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">👥 Alocação por Pessoa</div>
+          <div style="font-size:11px;color:var(--muted)">Edite os campos diretamente</div>
+        </div>
+        <div class="person-grid">
+          <div class="person-alloc-row header">
+            <div>Vendedor</div>
+            <div>Distribuição da verba</div>
+            <div>Verba (R$)</div>
+            <div>Meta vendas</div>
+            <div>Clientes</div>
+          </div>
+          <div class="person-alloc-row">
+            <div class="person-info"><div class="person-avatar-sm" style="background:linear-gradient(135deg,#22c55e,#16a34a)">AM</div><div><div class="person-name-sm">Ana Martins</div><div class="person-role-sm">Vendas SP</div></div></div>
+            <div><div class="alloc-bar"><div class="alloc-fill" style="width:72%;background:var(--green)"></div></div><div class="alloc-pct">72% — Trade + PDV</div></div>
+            <input class="editable" value="R$ 18.400" onchange="recalcTotal()">
+            <input class="editable" value="R$ 420k">
+            <input class="editable" value="38">
+          </div>
+          <div class="person-alloc-row">
+            <div class="person-info"><div class="person-avatar-sm" style="background:linear-gradient(135deg,#3b82f6,#1d4ed8)">CS</div><div><div class="person-name-sm">Carlos Silva</div><div class="person-role-sm">Trade Mktg</div></div></div>
+            <div><div class="alloc-bar"><div class="alloc-fill" style="width:60%;background:var(--blue)"></div></div><div class="alloc-pct">60% — Ações de gôndola</div></div>
+            <input class="editable" value="R$ 22.000" onchange="recalcTotal()">
+            <input class="editable" value="R$ 380k">
+            <input class="editable" value="29">
+          </div>
+          <div class="person-alloc-row">
+            <div class="person-info"><div class="person-avatar-sm" style="background:linear-gradient(135deg,#f59e0b,#d97706)">JR</div><div><div class="person-name-sm">João Ramos</div><div class="person-role-sm">Vendas RJ</div></div></div>
+            <div><div class="alloc-bar"><div class="alloc-fill" style="width:45%;background:var(--yellow)"></div></div><div class="alloc-pct">45% — Visitas + follow-up</div></div>
+            <input class="editable" value="R$ 14.200" onchange="recalcTotal()">
+            <input class="editable" value="R$ 310k">
+            <input class="editable" value="42">
+          </div>
+          <div class="person-alloc-row">
+            <div class="person-info"><div class="person-avatar-sm" style="background:linear-gradient(135deg,#ef4444,#b91c1c)">PL</div><div><div class="person-name-sm">Paula Lima</div><div class="person-role-sm">Key Account</div></div></div>
+            <div><div class="alloc-bar"><div class="alloc-fill" style="width:88%;background:var(--red)"></div></div><div class="alloc-pct">88% — Grandes contas</div></div>
+            <input class="editable" value="R$ 19.800" onchange="recalcTotal()">
+            <input class="editable" value="R$ 650k">
+            <input class="editable" value="12">
+          </div>
+          <div class="person-alloc-row">
+            <div class="person-info"><div class="person-avatar-sm" style="background:linear-gradient(135deg,#8b5cf6,#6d28d9)">MF</div><div><div class="person-name-sm">Marcos Freitas</div><div class="person-role-sm">Distribuidores</div></div></div>
+            <div><div class="alloc-bar"><div class="alloc-fill" style="width:55%;background:#8b5cf6)"></div></div><div class="alloc-pct">55% — Trade distribuidores</div></div>
+            <input class="editable" value="R$ 9.600" onchange="recalcTotal()">
+            <input class="editable" value="R$ 280k">
+            <input class="editable" value="18">
+          </div>
+          <div class="person-alloc-row">
+            <div class="person-info"><div class="person-avatar-sm" style="background:linear-gradient(135deg,#64748b,#475569)">LN</div><div><div class="person-name-sm">Luiza Neves</div><div class="person-role-sm">E-commerce</div></div></div>
+            <div><div class="alloc-bar"><div class="alloc-fill" style="width:40%;background:var(--muted)"></div></div><div class="alloc-pct">40% — Digital + marketplace</div></div>
+            <input class="editable" value="R$ 5.400" onchange="recalcTotal()">
+            <input class="editable" value="R$ 190k">
+            <input class="editable" value="8">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Goals -->
+    <div class="goals-grid">
+      <div class="goal-card">
+        <div class="goal-card-title">🎯 Metas Quantitativas do Ciclo</div>
+        <div class="goal-item"><span class="goal-label">Faturamento total</span><input class="goal-input" value="R$ 2.230.000"></div>
+        <div class="goal-item"><span class="goal-label">Cobertura de clientes</span><input class="goal-input" value="95%"></div>
+        <div class="goal-item"><span class="goal-label">Distribuição numérica SKUs A</span><input class="goal-input" value="88%"></div>
+        <div class="goal-item"><span class="goal-label">Taxa de execução de trade</span><input class="goal-input" value="80%"></div>
+        <div class="goal-item"><span class="goal-label">Comprovações recebidas</span><input class="goal-input" value="90%"></div>
+      </div>
+      <div class="goal-card">
+        <div class="goal-card-title">📌 Prioridades do Ciclo</div>
+        <div class="goal-item"><span class="goal-label">SKU prioritário 1</span><input class="goal-input" value="Raid 500ml"></div>
+        <div class="goal-item"><span class="goal-label">SKU prioritário 2</span><input class="goal-input" value="Glade Auto 175g"></div>
+        <div class="goal-item"><span class="goal-label">Canal foco</span><input class="goal-input" value="Farma + Cash&Carry"></div>
+        <div class="goal-item"><span class="goal-label">Ação especial</span><input class="goal-input" value="Display Raid"></div>
+        <div class="goal-item"><span class="goal-label">Prazo prestação de contas</span><input class="goal-input" value="31 Mai"></div>
+      </div>
+    </div>
+
+    <!-- Weekly timeline -->
+    <div class="panel">
+      <div class="panel-header"><div class="panel-title">📅 Foco por Semana</div></div>
+      <div style="padding:16px 20px;">
+        <div class="timeline-plan">
+          <div class="week-card">
+            <div class="week-num">Semana 1</div>
+            <div class="week-dates">01 — 07 Mai</div>
+            <div class="week-focus">Abertura do ciclo. Ativação de clientes A. Instalação displays prioritários.</div>
+            <div class="week-add" onclick="this.textContent='✓ Adicionado'">+ Adicionar foco</div>
+          </div>
+          <div class="week-card">
+            <div class="week-num">Semana 2</div>
+            <div class="week-dates">08 — 14 Mai</div>
+            <div class="week-focus">Negociações key accounts. Follow-up distribuidores. Cobertura zona sul.</div>
+            <div class="week-add" onclick="this.textContent='✓ Adicionado'">+ Adicionar foco</div>
+          </div>
+          <div class="week-card current">
+            <div class="week-num">Semana 3 · atual</div>
+            <div class="week-dates">15 — 21 Mai</div>
+            <div class="week-focus">Revisão de verba. Comprovações pendentes. Ativação e-commerce marketplace.</div>
+            <div class="week-add" onclick="this.textContent='✓ Adicionado'">+ Adicionar foco</div>
+          </div>
+          <div class="week-card">
+            <div class="week-num">Semana 4</div>
+            <div class="week-dates">22 — 31 Mai</div>
+            <div class="week-focus">Fechamento do ciclo. Consolidação comprovações. Relatório para indústria.</div>
+            <div class="week-add" onclick="this.textContent='✓ Adicionado'">+ Adicionar foco</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Status bar -->
+    <div class="status-bar">
+      <div style="font-family:'Syne',sans-serif;font-size:13px;font-weight:700;">Status do planejamento</div>
+      <div class="status-item"><div class="status-dot" style="background:var(--green)"></div>Verba alocada</div>
+      <div class="status-item"><div class="status-dot" style="background:var(--green)"></div>Metas definidas</div>
+      <div class="status-item"><div class="status-dot" style="background:var(--green)"></div>Time configurado</div>
+      <div class="status-item"><div class="status-dot" style="background:var(--yellow)"></div>47 tarefas criadas</div>
+      <div class="status-item"><div class="status-dot" style="background:var(--yellow)"></div>WhatsApp conectado</div>
+      <button class="btn-primary" onclick="activateCycle()">🚀 Ativar ciclo</button>
+    </div>
+
+  </div>
+</main>
+
+<script>
+function activateCycle() {
+  const btns = document.querySelectorAll('.btn-primary');
+  btns.forEach(b => { b.textContent = '✓ Missões enviadas ao time!'; b.style.background = '#16a34a'; });
+  setTimeout(() => {
+    btns.forEach(b => { b.textContent = '🚀 Ativar ciclo e enviar missões'; b.style.background = ''; });
+  }, 3000);
+}
+</script>
+</body>
+</html>

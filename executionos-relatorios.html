@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ExecutionOS — Relatórios</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Syne:wght@600;700;800&display=swap');
+:root{--bg:#0d0d0d;--surface:#141414;--surface2:#1a1a1a;--border:#242424;--border2:#2e2e2e;--text:#e8e8e8;--muted:#666;--muted2:#444;--green:#22c55e;--green-dim:rgba(34,197,94,0.12);--red:#ef4444;--red-dim:rgba(239,68,68,0.12);--yellow:#f59e0b;--yellow-dim:rgba(245,158,11,0.12);--blue:#3b82f6;--blue-dim:rgba(59,130,246,0.12);}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}html,body{height:100%;}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;display:flex;height:100vh;overflow:hidden;}
+.sidebar{width:220px;min-width:220px;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;}
+.sidebar-logo{padding:24px 20px 20px;border-bottom:1px solid var(--border);}
+.logo-text{font-family:'Syne',sans-serif;font-size:17px;font-weight:800;letter-spacing:-0.02em;}.logo-text span{color:var(--green);}
+.logo-sub{font-size:10px;color:var(--muted);letter-spacing:0.08em;text-transform:uppercase;margin-top:2px;}
+.sidebar-nav{flex:1;padding:16px 12px;display:flex;flex-direction:column;gap:2px;}
+.nav-section{font-size:9px;letter-spacing:0.15em;text-transform:uppercase;color:var(--muted2);padding:12px 8px 6px;font-weight:600;}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:6px;cursor:pointer;color:var(--muted);font-size:13px;font-weight:500;transition:all 0.15s;position:relative;}
+.nav-item:hover{background:var(--surface2);color:var(--text);}.nav-item.active{background:var(--surface2);color:var(--text);}
+.nav-item.active::before{content:'';position:absolute;left:0;top:6px;bottom:6px;width:2px;background:var(--green);border-radius:2px;}
+.nav-icon{font-size:15px;width:18px;text-align:center;}.nav-badge{margin-left:auto;background:var(--red);color:white;font-size:9px;font-weight:700;padding:2px 6px;border-radius:10px;}
+.sidebar-footer{padding:16px 12px;border-top:1px solid var(--border);}
+.user-card{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:6px;cursor:pointer;}
+.user-avatar{width:30px;height:30px;background:linear-gradient(135deg,#22c55e,#16a34a);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:white;flex-shrink:0;}
+.user-name{font-size:12px;font-weight:600;color:var(--text);}.user-role{font-size:10px;color:var(--muted);}
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;}
+.topbar{height:56px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 28px;background:var(--surface);flex-shrink:0;}
+.topbar-title{font-family:'Syne',sans-serif;font-size:15px;font-weight:700;}.topbar-right{display:flex;align-items:center;gap:10px;}
+.btn-primary{background:var(--green);color:#000;border:none;padding:8px 16px;border-radius:6px;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:700;cursor:pointer;transition:opacity 0.15s;display:flex;align-items:center;gap:6px;}.btn-primary:hover{opacity:0.85;}
+.btn-outline{background:transparent;color:var(--text);border:1px solid var(--border2);padding:8px 16px;border-radius:6px;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:600;cursor:pointer;transition:all 0.15s;display:flex;align-items:center;gap:6px;}.btn-outline:hover{background:var(--surface2);}
+.content{flex:1;overflow-y:auto;padding:24px 28px;display:flex;flex-direction:column;gap:20px;}
+.content::-webkit-scrollbar{width:4px;}.content::-webkit-scrollbar-thumb{background:var(--border2);border-radius:4px;}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:10px;overflow:hidden;}
+.panel-header{padding:14px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.panel-title{font-family:'Syne',sans-serif;font-size:13px;font-weight:700;display:flex;align-items:center;gap:8px;}
+
+/* Report cards */
+.report-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
+.report-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:20px;cursor:pointer;transition:all 0.2s;position:relative;overflow:hidden;}
+.report-card:hover{border-color:var(--border2);transform:translateY(-2px);}
+.report-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;}
+.report-card.green::before{background:var(--green);}
+.report-card.blue::before{background:var(--blue);}
+.report-card.yellow::before{background:var(--yellow);}
+.report-card.red::before{background:var(--red);}
+.report-card.purple::before{background:#8b5cf6;}
+.report-card.orange::before{background:#f97316;}
+.report-icon{font-size:28px;margin-bottom:12px;}
+.report-name{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;margin-bottom:6px;}
+.report-desc{font-size:12px;color:var(--muted);line-height:1.5;margin-bottom:14px;}
+.report-meta{display:flex;align-items:center;justify-content:space-between;}
+.report-tag{font-size:10px;text-transform:uppercase;letter-spacing:0.08em;font-weight:600;padding:3px 8px;border-radius:3px;}
+.tag-auto{background:var(--green-dim);color:var(--green);}
+.tag-manual{background:var(--blue-dim);color:var(--blue);}
+.report-action{font-size:11px;color:var(--muted);font-weight:600;}
+
+/* Summary table */
+.summary-row{display:grid;grid-template-columns:1fr 80px 80px 80px 100px 90px;align-items:center;gap:12px;padding:13px 20px;border-bottom:1px solid var(--border);transition:background 0.12s;cursor:pointer;}
+.summary-row:last-child{border-bottom:none;}.summary-row:hover{background:var(--surface2);}
+.summary-row.header{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;font-weight:600;cursor:default;padding:10px 20px;}
+.summary-row.header:hover{background:var(--surface);}
+.metric-bar{height:5px;background:var(--surface2);border-radius:3px;overflow:hidden;margin-top:3px;}
+.metric-fill{height:100%;border-radius:3px;}
+
+/* Chart bars */
+.chart-area{padding:20px 20px 0;}
+.chart-bars{display:flex;align-items:flex-end;gap:8px;height:140px;border-bottom:1px solid var(--border2);padding-bottom:8px;}
+.chart-bar-wrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;}
+.chart-bar{width:100%;border-radius:4px 4px 0 0;transition:opacity 0.2s;cursor:pointer;}
+.chart-bar:hover{opacity:0.8;}
+.chart-label{font-size:10px;color:var(--muted);text-align:center;padding:8px 0;}
+.chart-value{font-size:10px;font-weight:600;color:var(--muted);}
+
+/* Two col */
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+
+/* Proof list */
+.proof-item{display:flex;align-items:center;gap:12px;padding:12px 20px;border-bottom:1px solid var(--border);transition:background 0.12s;cursor:pointer;}
+.proof-item:last-child{border-bottom:none;}.proof-item:hover{background:var(--surface2);}
+.proof-thumb{width:40px;height:40px;border-radius:6px;background:var(--surface2);border:1px solid var(--border2);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+.proof-info{flex:1;min-width:0;}
+.proof-title{font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.proof-meta{font-size:11px;color:var(--muted);margin-top:2px;}
+.proof-value{font-size:12px;font-weight:700;color:var(--green);}
+
+/* Status badge */
+.sbadge{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:12px;font-size:10px;font-weight:700;}
+.sbadge::before{content:'';width:4px;height:4px;border-radius:50%;}
+.sb-ok{background:var(--green-dim);color:var(--green);}.sb-ok::before{background:var(--green);}
+.sb-warn{background:var(--yellow-dim);color:var(--yellow);}.sb-warn::before{background:var(--yellow);}
+.sb-bad{background:var(--red-dim);color:var(--red);}.sb-bad::before{background:var(--red);}
+
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+.report-card{animation:fadeIn 0.3s ease both;}
+.report-card:nth-child(1){animation-delay:0.05s;}.report-card:nth-child(2){animation-delay:0.1s;}.report-card:nth-child(3){animation-delay:0.15s;}
+.report-card:nth-child(4){animation-delay:0.2s;}.report-card:nth-child(5){animation-delay:0.25s;}.report-card:nth-child(6){animation-delay:0.3s;}
+</style>
+</head>
+<body>
+<aside class="sidebar">
+  <div class="sidebar-logo"><div class="logo-text">Execution<span>OS</span></div><div class="logo-sub">Painel do Gestor</div></div>
+  <nav class="sidebar-nav">
+    <div class="nav-section">Principal</div>
+    <div class="nav-item"><span class="nav-icon">⬛</span> Dashboard</div>
+    <div class="nav-item"><span class="nav-icon">👥</span> Time</div>
+    <div class="nav-item"><span class="nav-icon">📋</span> Planejamento</div>
+    <div class="nav-item"><span class="nav-icon">💰</span> Verba</div>
+    <div class="nav-section">Acompanhamento</div>
+    <div class="nav-item"><span class="nav-icon">✅</span> Tarefas</div>
+    <div class="nav-item"><span class="nav-icon">⚡</span> Alertas <span class="nav-badge">3</span></div>
+    <div class="nav-item active"><span class="nav-icon">📊</span> Relatórios</div>
+    <div class="nav-item"><span class="nav-icon">💬</span> WhatsApp</div>
+    <div class="nav-section">Config</div>
+    <div class="nav-item"><span class="nav-icon">⚙️</span> Configurações</div>
+  </nav>
+  <div class="sidebar-footer"><div class="user-card"><div class="user-avatar">RL</div><div><div class="user-name">Rafael Lopes</div><div class="user-role">Diretor Comercial</div></div></div></div>
+</aside>
+
+<main class="main">
+  <div class="topbar">
+    <div class="topbar-title">Relatórios & Prestação de Contas</div>
+    <div class="topbar-right">
+      <div style="font-size:12px;color:var(--muted);background:var(--surface2);border:1px solid var(--border);padding:6px 12px;border-radius:6px;">Ciclo: Maio 2026</div>
+      <button class="btn-outline">📥 Exportar tudo</button>
+      <button class="btn-primary" onclick="generateAll()">⚡ Gerar todos os relatórios</button>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- Report types -->
+    <div class="panel-title" style="padding:0 0 4px;font-family:'Syne',sans-serif;font-size:13px;font-weight:700;">Relatórios disponíveis</div>
+    <div class="report-grid">
+      <div class="report-card green" onclick="showReport(this,'exec')">
+        <div class="report-icon">📊</div>
+        <div class="report-name">Relatório de Execução</div>
+        <div class="report-desc">Taxa de execução por vendedor, por cliente e por canal. Comparativo planejado vs realizado.</div>
+        <div class="report-meta"><span class="report-tag tag-auto">Automático</span><span class="report-action">Gerar PDF →</span></div>
+      </div>
+      <div class="report-card blue" onclick="showReport(this,'verba')">
+        <div class="report-icon">💰</div>
+        <div class="report-name">Prestação de Contas — Verba</div>
+        <div class="report-desc">Verba planejada vs utilizada com comprovações anexadas. Pronto para enviar à diretoria.</div>
+        <div class="report-meta"><span class="report-tag tag-auto">Automático</span><span class="report-action">Gerar PDF →</span></div>
+      </div>
+      <div class="report-card yellow" onclick="showReport(this,'follow')">
+        <div class="report-icon">🔄</div>
+        <div class="report-name">Follow-up & Pendências</div>
+        <div class="report-desc">Tarefas em aberto, reagendadas e atrasadas por vendedor. Ações necessárias para fechar o ciclo.</div>
+        <div class="report-meta"><span class="report-tag tag-auto">Automático</span><span class="report-action">Ver agora →</span></div>
+      </div>
+      <div class="report-card red" onclick="showReport(this,'jbp')">
+        <div class="report-icon">🏭</div>
+        <div class="report-name">Relatório JBP — Indústria</div>
+        <div class="report-desc">Indicadores do JBP formatados para reunião com cada indústria parceira. Gerado por empresa.</div>
+        <div class="report-meta"><span class="report-tag tag-auto">Automático</span><span class="report-action">Gerar por indústria →</span></div>
+      </div>
+      <div class="report-card purple" onclick="showReport(this,'person')">
+        <div class="report-icon">👤</div>
+        <div class="report-name">Desempenho Individual</div>
+        <div class="report-desc">Ranking do time por execução, comprovações e atingimento de metas. Base para feedback.</div>
+        <div class="report-meta"><span class="report-tag tag-auto">Automático</span><span class="report-action">Ver ranking →</span></div>
+      </div>
+      <div class="report-card orange" onclick="showReport(this,'custom')">
+        <div class="report-icon">✏️</div>
+        <div class="report-name">Relatório Personalizado</div>
+        <div class="report-desc">Monte seu próprio relatório selecionando métricas, período e filtros. Exporta em PDF ou Excel.</div>
+        <div class="report-meta"><span class="report-tag tag-manual">Personalizado</span><span class="report-action">Criar →</span></div>
+      </div>
+    </div>
+
+    <!-- Execution summary -->
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title">📊 Resumo de Execução — Maio 2026</div>
+        <button class="btn-outline" style="font-size:11px;padding:5px 12px;" onclick="exportReport()">📥 Exportar PDF</button>
+      </div>
+
+      <!-- Chart -->
+      <div class="chart-area">
+        <div style="font-size:11px;color:var(--muted);margin-bottom:12px;text-transform:uppercase;letter-spacing:0.08em;font-weight:600;">Execução diária do time — Mai 2026</div>
+        <div class="chart-bars">
+          <div class="chart-bar-wrap"><div class="chart-value">72%</div><div class="chart-bar" style="height:101px;background:var(--green);opacity:0.7"></div><div class="chart-label">S1</div></div>
+          <div class="chart-bar-wrap"><div class="chart-value">68%</div><div class="chart-bar" style="height:95px;background:var(--green);opacity:0.7"></div><div class="chart-label">S2</div></div>
+          <div class="chart-bar-wrap"><div class="chart-value">81%</div><div class="chart-bar" style="height:113px;background:var(--green);opacity:0.7"></div><div class="chart-label">S3</div></div>
+          <div class="chart-bar-wrap"><div class="chart-value">75%</div><div class="chart-bar" style="height:105px;background:var(--green);opacity:0.7"></div><div class="chart-label">S4</div></div>
+          <div class="chart-bar-wrap"><div class="chart-value">88%</div><div class="chart-bar" style="height:123px;background:var(--blue)"></div><div class="chart-label">S5</div></div>
+          <div class="chart-bar-wrap"><div class="chart-value">91%</div><div class="chart-bar" style="height:127px;background:var(--blue)"></div><div class="chart-label">S6</div></div>
+          <div class="chart-bar-wrap"><div class="chart-value">78%</div><div class="chart-bar" style="height:109px;background:var(--blue)"></div><div class="chart-label">S7</div></div>
+          <div class="chart-bar-wrap"><div class="chart-value">84%</div><div class="chart-bar" style="height:118px;background:var(--blue)"></div><div class="chart-label">S8</div></div>
+          <div class="chart-bar-wrap"><div class="chart-value">77%</div><div class="chart-bar" style="height:108px;background:var(--yellow)"></div><div class="chart-label">S9</div></div>
+          <div class="chart-bar-wrap"><div class="chart-value">82%</div><div class="chart-bar" style="height:115px;background:var(--yellow)"></div><div class="chart-label">S10</div></div>
+          <div class="chart-bar-wrap"><div class="chart-value">79%</div><div class="chart-bar" style="height:111px;background:var(--yellow)"></div><div class="chart-label">S11</div></div>
+          <div class="chart-bar-wrap"><div class="chart-value">85%</div><div class="chart-bar" style="height:119px;background:var(--yellow)"></div><div class="chart-label">S12</div></div>
+          <div class="chart-bar-wrap"><div class="chart-value">78%</div><div class="chart-bar" style="height:109px;background:var(--muted2)"></div><div class="chart-label">S13</div></div>
+          <div class="chart-bar-wrap"><div class="chart-value">—</div><div class="chart-bar" style="height:20px;background:var(--surface2);border:1px dashed var(--border2)"></div><div class="chart-label">S14</div></div>
+          <div class="chart-bar-wrap"><div class="chart-value">—</div><div class="chart-bar" style="height:20px;background:var(--surface2);border:1px dashed var(--border2)"></div><div class="chart-label">S15</div></div>
+        </div>
+        <div style="display:flex;gap:16px;padding:12px 0 8px;font-size:11px;color:var(--muted);">
+          <div style="display:flex;align-items:center;gap:6px;"><div style="width:10px;height:10px;border-radius:2px;background:var(--green)"></div>Semana 1</div>
+          <div style="display:flex;align-items:center;gap:6px;"><div style="width:10px;height:10px;border-radius:2px;background:var(--blue)"></div>Semana 2</div>
+          <div style="display:flex;align-items:center;gap:6px;"><div style="width:10px;height:10px;border-radius:2px;background:var(--yellow)"></div>Semana 3 (atual)</div>
+          <div style="display:flex;align-items:center;gap:6px;"><div style="width:10px;height:10px;border-radius:2px;background:var(--surface2);border:1px dashed var(--border2)"></div>Semana 4 (a realizar)</div>
+        </div>
+      </div>
+
+      <!-- Table -->
+      <div style="border-top:1px solid var(--border);">
+        <div class="summary-row header"><div>Vendedor</div><div>Execução</div><div>Tarefas</div><div>Verba</div><div>Comprovações</div><div>Status</div></div>
+        <div class="summary-row"><div style="font-size:13px;font-weight:500">Ana Martins</div><div><div style="font-size:12px;font-weight:700;color:var(--green)">92%</div><div class="metric-bar"><div class="metric-fill" style="width:92%;background:var(--green)"></div></div></div><div style="font-size:12px;">11/12</div><div style="font-size:12px;font-weight:600">R$16.8k</div><div><span class="sbadge sb-ok">📎 18 fotos</span></div><div><span class="sbadge sb-ok">No prazo</span></div></div>
+        <div class="summary-row"><div style="font-size:13px;font-weight:500">Carlos Silva</div><div><div style="font-size:12px;font-weight:700;color:var(--green)">85%</div><div class="metric-bar"><div class="metric-fill" style="width:85%;background:var(--green)"></div></div></div><div style="font-size:12px;">9/10</div><div style="font-size:12px;font-weight:600">R$19.4k</div><div><span class="sbadge sb-ok">📎 12 fotos</span></div><div><span class="sbadge sb-ok">No prazo</span></div></div>
+        <div class="summary-row"><div style="font-size:13px;font-weight:500">João Ramos</div><div><div style="font-size:12px;font-weight:700;color:var(--yellow)">58%</div><div class="metric-bar"><div class="metric-fill" style="width:58%;background:var(--yellow)"></div></div></div><div style="font-size:12px;">7/12</div><div style="font-size:12px;font-weight:600">R$9.1k</div><div><span class="sbadge sb-warn">📎 6 fotos</span></div><div><span class="sbadge sb-warn">Atenção</span></div></div>
+        <div class="summary-row"><div style="font-size:13px;font-weight:500">Paula Lima</div><div><div style="font-size:12px;font-weight:700;color:var(--red)">34%</div><div class="metric-bar"><div class="metric-fill" style="width:34%;background:var(--red)"></div></div></div><div style="font-size:12px;">4/11</div><div style="font-size:12px;font-weight:600">R$7.2k</div><div><span class="sbadge sb-bad">📎 3 fotos</span></div><div><span class="sbadge sb-bad">Em risco</span></div></div>
+        <div class="summary-row"><div style="font-size:13px;font-weight:500">Marcos Freitas</div><div><div style="font-size:12px;font-weight:700;color:var(--green)">78%</div><div class="metric-bar"><div class="metric-fill" style="width:78%;background:var(--green)"></div></div></div><div style="font-size:12px;">8/10</div><div style="font-size:12px;font-weight:600">R$7.8k</div><div><span class="sbadge sb-ok">📎 9 fotos</span></div><div><span class="sbadge sb-ok">No prazo</span></div></div>
+        <div class="summary-row"><div style="font-size:13px;font-weight:500">Luiza Neves</div><div><div style="font-size:12px;font-weight:700;color:var(--red)">20%</div><div class="metric-bar"><div class="metric-fill" style="width:20%;background:var(--red)"></div></div></div><div style="font-size:12px;">2/10</div><div style="font-size:12px;font-weight:600">R$1.8k</div><div><span class="sbadge sb-bad">📎 1 foto</span></div><div><span class="sbadge sb-bad">Sem registro</span></div></div>
+      </div>
+    </div>
+
+    <!-- Two col: proofs + JBP preview -->
+    <div class="two-col">
+      <div class="panel">
+        <div class="panel-header"><div class="panel-title">📎 Comprovações do Ciclo</div><span style="font-size:11px;color:var(--muted)">49 arquivos recebidos</span></div>
+        <div>
+          <div class="proof-item"><div class="proof-thumb">📸</div><div class="proof-info"><div class="proof-title">Display Raid instalado — Supermercado Alfa</div><div class="proof-meta">Ana Martins · 19 Mai · 10:34</div></div><div class="proof-value">R$800</div></div>
+          <div class="proof-item"><div class="proof-thumb">📸</div><div class="proof-info"><div class="proof-title">Gôndola Glade — Farmácia Drogasil Centro</div><div class="proof-meta">Carlos Silva · 20 Mai · 14:12</div></div><div class="proof-value">R$400</div></div>
+          <div class="proof-item"><div class="proof-thumb">🧾</div><div class="proof-info"><div class="proof-title">Nota fiscal — Ação trade Atacadão Norte</div><div class="proof-meta">Ana Martins · 18 Mai · 16:05</div></div><div class="proof-value">R$2.100</div></div>
+          <div class="proof-item"><div class="proof-thumb">📸</div><div class="proof-info"><div class="proof-title">Ponto extra Raid — Mercado Central RJ</div><div class="proof-meta">João Ramos · 17 Mai · 11:22</div></div><div class="proof-value">R$650</div></div>
+          <div class="proof-item"><div class="proof-thumb">📸</div><div class="proof-info"><div class="proof-title">Display montado — Hipermercado BH</div><div class="proof-meta">Marcos Freitas · 16 Mai · 09:45</div></div><div class="proof-value">R$1.200</div></div>
+        </div>
+      </div>
+
+      <!-- JBP Preview -->
+      <div class="panel">
+        <div class="panel-header"><div class="panel-title">🏭 Preview — Relatório JBP</div><button class="btn-outline" style="font-size:11px;padding:5px 12px;" onclick="generateJBP()">⚡ Gerar relatório</button></div>
+        <div style="padding:20px;">
+          <div style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:16px;margin-bottom:14px;">
+            <div style="font-size:10px;text-transform:uppercase;letter-spacing:0.1em;color:var(--muted);font-weight:600;margin-bottom:10px;">Selecionar indústria</div>
+            <select style="width:100%;padding:9px 12px;background:var(--surface);border:1px solid var(--border2);border-radius:6px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:13px;outline:none;">
+              <option>SC Johnson — Raid, Glade, Veja</option>
+              <option>Unilever — Omo, Dove, Rexona</option>
+              <option>P&G — Ariel, Pantene, Gillette</option>
+              <option>Nestlé — Kit Kat, Nescau, Nescafé</option>
+            </select>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:var(--surface2);border-radius:6px;font-size:13px;"><span style="color:var(--muted)">Faturamento realizado</span><span style="font-weight:700;color:var(--green)">R$ 1.84M / R$ 2.23M</span></div>
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:var(--surface2);border-radius:6px;font-size:13px;"><span style="color:var(--muted)">Distribuição numérica</span><span style="font-weight:700;color:var(--green)">84% / 88% meta</span></div>
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:var(--surface2);border-radius:6px;font-size:13px;"><span style="color:var(--muted)">Cobertura de clientes</span><span style="font-weight:700;color:var(--yellow)">78% / 95% meta</span></div>
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:var(--surface2);border-radius:6px;font-size:13px;"><span style="color:var(--muted)">Ações de trade executadas</span><span style="font-weight:700;color:var(--green)">31 / 35 planejadas</span></div>
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:var(--surface2);border-radius:6px;font-size:13px;"><span style="color:var(--muted)">Comprovações anexadas</span><span style="font-weight:700;color:var(--green)">49 fotos + 12 notas</span></div>
+          </div>
+          <div style="margin-top:14px;background:var(--green-dim);border:1px solid rgba(34,197,94,0.2);border-radius:8px;padding:12px;font-size:12px;color:#86efac;line-height:1.6;">
+            📝 <strong>Narrativa automática:</strong> O ciclo de Maio apresentou execução de 78% nas ações de trade, com destaque para a ativação de displays Raid na região Sul de SP. A cobertura de clientes ficou 17pp abaixo da meta — recomendamos foco na semana 4 para recuperação.
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<script>
+function generateAll() {
+  const btn = event.target;
+  btn.textContent = '⏳ Gerando...';
+  setTimeout(() => { btn.textContent = '✓ 6 relatórios gerados!'; btn.style.background = '#16a34a'; setTimeout(() => { btn.textContent = '⚡ Gerar todos os relatórios'; btn.style.background = ''; }, 2500); }, 1500);
+}
+function exportReport() {
+  const btn = event.target;
+  btn.textContent = '⏳ Gerando PDF...';
+  setTimeout(() => { btn.textContent = '✓ PDF baixado!'; setTimeout(() => btn.textContent = '📥 Exportar PDF', 2000); }, 1200);
+}
+function generateJBP() {
+  const btn = event.target;
+  btn.textContent = '⏳ Gerando...';
+  setTimeout(() => { btn.textContent = '✓ Relatório pronto!'; btn.style.background = '#16a34a'; setTimeout(() => { btn.textContent = '⚡ Gerar relatório'; btn.style.background = ''; }, 2500); }, 1000);
+}
+function showReport(card, type) {
+  document.querySelectorAll('.report-card').forEach(c => c.style.opacity = '0.5');
+  card.style.opacity = '1';
+  card.style.transform = 'translateY(-3px)';
+  setTimeout(() => { document.querySelectorAll('.report-card').forEach(c => { c.style.opacity = '1'; c.style.transform = ''; }); }, 1500);
+}
+</script>
+</body>
+</html>

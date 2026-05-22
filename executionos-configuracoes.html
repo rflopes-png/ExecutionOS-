@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ExecutionOS — Configurações</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Syne:wght@600;700;800&display=swap');
+:root{--bg:#0d0d0d;--surface:#141414;--surface2:#1a1a1a;--border:#242424;--border2:#2e2e2e;--text:#e8e8e8;--muted:#666;--muted2:#444;--green:#22c55e;--green-dim:rgba(34,197,94,0.12);--red:#ef4444;--red-dim:rgba(239,68,68,0.12);--yellow:#f59e0b;--blue:#3b82f6;--blue-dim:rgba(59,130,246,0.12);}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}html,body{height:100%;}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;display:flex;height:100vh;overflow:hidden;}
+.sidebar{width:220px;min-width:220px;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;}
+.sidebar-logo{padding:24px 20px 20px;border-bottom:1px solid var(--border);}
+.logo-text{font-family:'Syne',sans-serif;font-size:17px;font-weight:800;letter-spacing:-0.02em;}.logo-text span{color:var(--green);}
+.logo-sub{font-size:10px;color:var(--muted);letter-spacing:0.08em;text-transform:uppercase;margin-top:2px;}
+.sidebar-nav{flex:1;padding:16px 12px;display:flex;flex-direction:column;gap:2px;}
+.nav-section{font-size:9px;letter-spacing:0.15em;text-transform:uppercase;color:var(--muted2);padding:12px 8px 6px;font-weight:600;}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:6px;cursor:pointer;color:var(--muted);font-size:13px;font-weight:500;transition:all 0.15s;position:relative;}
+.nav-item:hover{background:var(--surface2);color:var(--text);}.nav-item.active{background:var(--surface2);color:var(--text);}
+.nav-item.active::before{content:'';position:absolute;left:0;top:6px;bottom:6px;width:2px;background:var(--green);border-radius:2px;}
+.nav-icon{font-size:15px;width:18px;text-align:center;}.nav-badge{margin-left:auto;background:var(--red);color:white;font-size:9px;font-weight:700;padding:2px 6px;border-radius:10px;}
+.sidebar-footer{padding:16px 12px;border-top:1px solid var(--border);}
+.user-card{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:6px;}
+.user-avatar{width:30px;height:30px;background:linear-gradient(135deg,#22c55e,#16a34a);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:white;flex-shrink:0;}
+.user-name{font-size:12px;font-weight:600;color:var(--text);}.user-role{font-size:10px;color:var(--muted);}
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;}
+.topbar{height:56px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 28px;background:var(--surface);flex-shrink:0;}
+.topbar-title{font-family:'Syne',sans-serif;font-size:15px;font-weight:700;}
+.btn-primary{background:var(--green);color:#000;border:none;padding:8px 16px;border-radius:6px;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:700;cursor:pointer;transition:opacity 0.15s;display:flex;align-items:center;gap:6px;}.btn-primary:hover{opacity:0.85;}
+
+/* Settings layout */
+.settings-layout{flex:1;display:grid;grid-template-columns:220px 1fr;overflow:hidden;}
+.settings-nav{border-right:1px solid var(--border);padding:20px 12px;display:flex;flex-direction:column;gap:2px;overflow-y:auto;}
+.settings-nav-item{padding:9px 12px;border-radius:6px;cursor:pointer;font-size:13px;font-weight:500;color:var(--muted);transition:all 0.15s;display:flex;align-items:center;gap:8px;}
+.settings-nav-item:hover{background:var(--surface2);color:var(--text);}
+.settings-nav-item.active{background:var(--surface2);color:var(--text);}
+.settings-content{overflow-y:auto;padding:28px 32px;}
+.settings-content::-webkit-scrollbar{width:4px;}.settings-content::-webkit-scrollbar-thumb{background:var(--border2);border-radius:4px;}
+
+/* Settings sections */
+.settings-section{margin-bottom:32px;}
+.section-title{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;margin-bottom:4px;}
+.section-desc{font-size:12px;color:var(--muted);margin-bottom:20px;line-height:1.5;}
+.settings-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;overflow:hidden;margin-bottom:12px;}
+.settings-row{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--border);gap:20px;}
+.settings-row:last-child{border-bottom:none;}
+.settings-row-info{flex:1;}
+.settings-row-label{font-size:13px;font-weight:500;margin-bottom:3px;}
+.settings-row-desc{font-size:12px;color:var(--muted);line-height:1.4;}
+.settings-control{flex-shrink:0;}
+
+/* Toggle */
+.toggle{width:40px;height:22px;background:var(--surface2);border:1px solid var(--border2);border-radius:11px;cursor:pointer;position:relative;transition:background 0.2s;}
+.toggle.on{background:var(--green);border-color:var(--green);}
+.toggle::after{content:'';position:absolute;width:16px;height:16px;background:white;border-radius:50%;top:2px;left:2px;transition:transform 0.2s;}
+.toggle.on::after{transform:translateX(18px);}
+
+/* Input */
+.s-input{padding:8px 12px;background:var(--surface2);border:1px solid var(--border2);border-radius:6px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:13px;outline:none;width:200px;transition:border-color 0.15s;}
+.s-input:focus{border-color:var(--green);}
+.s-select{padding:8px 12px;background:var(--surface2);border:1px solid var(--border2);border-radius:6px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:13px;outline:none;cursor:pointer;}
+.s-select option{background:var(--surface2);}
+
+/* Team table */
+.team-member{display:grid;grid-template-columns:36px 1fr 140px 100px 36px;align-items:center;gap:12px;padding:13px 20px;border-bottom:1px solid var(--border);transition:background 0.12s;}
+.team-member:last-child{border-bottom:none;}.team-member:hover{background:var(--surface2);}
+.team-member.header{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;font-weight:600;cursor:default;padding:10px 20px;}
+.m-avatar{width:28px;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:white;}
+.m-name{font-size:13px;font-weight:500;}.m-role{font-size:11px;color:var(--muted);}
+.m-status{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;padding:4px 9px;border-radius:12px;}
+.m-ok{background:var(--green-dim);color:var(--green);}.m-pend{background:var(--yellow-dim);color:var(--yellow);}
+.icon-btn{width:28px;height:28px;border-radius:5px;border:1px solid var(--border2);background:transparent;color:var(--muted);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:13px;transition:all 0.15s;}
+.icon-btn:hover{background:var(--surface2);color:var(--text);}
+
+/* WPP connection */
+.wpp-connect{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:24px;}
+.wpp-status{display:flex;align-items:center;gap:12px;margin-bottom:20px;}
+.wpp-dot{width:10px;height:10px;border-radius:50%;background:var(--green);animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(34,197,94,0.4);}50%{box-shadow:0 0 0 6px rgba(34,197,94,0);}}
+.wpp-status-text{font-size:13px;font-weight:600;}
+.wpp-status-sub{font-size:12px;color:var(--muted);}
+.wpp-number{background:var(--surface2);border:1px solid var(--border2);border-radius:8px;padding:12px 16px;font-family:'DM Sans',sans-serif;font-size:15px;font-weight:600;color:var(--text);letter-spacing:0.05em;margin-bottom:16px;}
+.wpp-actions{display:flex;gap:10px;}
+.btn-sm{padding:7px 14px;border-radius:6px;border:1px solid var(--border2);background:transparent;color:var(--muted);font-family:'DM Sans',sans-serif;font-size:12px;font-weight:500;cursor:pointer;transition:all 0.15s;}
+.btn-sm:hover{background:var(--surface2);color:var(--text);}
+.btn-sm.danger{border-color:rgba(239,68,68,0.3);color:var(--red);}
+.btn-sm.danger:hover{background:var(--red-dim);}
+
+/* JBP config */
+.jbp-item{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;border-bottom:1px solid var(--border);gap:16px;}
+.jbp-item:last-child{border-bottom:none;}
+.jbp-name{font-size:13px;font-weight:500;}
+.jbp-skus{font-size:11px;color:var(--muted);margin-top:2px;}
+.jbp-actions{display:flex;gap:8px;}
+
+/* Add button */
+.add-row{display:flex;align-items:center;gap:8px;padding:13px 20px;color:var(--green);font-size:13px;font-weight:600;cursor:pointer;transition:background 0.12s;}
+.add-row:hover{background:var(--surface2);}
+
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+.settings-card{animation:fadeIn 0.3s ease both;}
+</style>
+</head>
+<body>
+<aside class="sidebar">
+  <div class="sidebar-logo"><div class="logo-text">Execution<span>OS</span></div><div class="logo-sub">Painel do Gestor</div></div>
+  <nav class="sidebar-nav">
+    <div class="nav-section">Principal</div>
+    <div class="nav-item"><span class="nav-icon">⬛</span> Dashboard</div>
+    <div class="nav-item"><span class="nav-icon">👥</span> Time</div>
+    <div class="nav-item"><span class="nav-icon">📋</span> Planejamento</div>
+    <div class="nav-item"><span class="nav-icon">💰</span> Verba</div>
+    <div class="nav-section">Acompanhamento</div>
+    <div class="nav-item"><span class="nav-icon">✅</span> Tarefas</div>
+    <div class="nav-item"><span class="nav-icon">⚡</span> Alertas <span class="nav-badge">3</span></div>
+    <div class="nav-item"><span class="nav-icon">📊</span> Relatórios</div>
+    <div class="nav-item"><span class="nav-icon">💬</span> WhatsApp</div>
+    <div class="nav-section">Config</div>
+    <div class="nav-item active"><span class="nav-icon">⚙️</span> Configurações</div>
+  </nav>
+  <div class="sidebar-footer"><div class="user-card"><div class="user-avatar">RL</div><div><div class="user-name">Rafael Lopes</div><div class="user-role">Diretor Comercial</div></div></div></div>
+</aside>
+
+<main class="main">
+  <div class="topbar">
+    <div class="topbar-title">Configurações</div>
+    <button class="btn-primary" onclick="saveAll()">✓ Salvar alterações</button>
+  </div>
+
+  <div class="settings-layout">
+    <!-- Settings nav -->
+    <div class="settings-nav">
+      <div class="settings-nav-item active" onclick="showTab(this,'time')">👥 Time & Usuários</div>
+      <div class="settings-nav-item" onclick="showTab(this,'wpp')">💬 WhatsApp</div>
+      <div class="settings-nav-item" onclick="showTab(this,'jbp')">🏭 JBPs & Indústrias</div>
+      <div class="settings-nav-item" onclick="showTab(this,'notif')">🔔 Notificações</div>
+      <div class="settings-nav-item" onclick="showTab(this,'ciclo')">📅 Ciclo & Automações</div>
+      <div class="settings-nav-item" onclick="showTab(this,'conta')">🏢 Conta & Plano</div>
+    </div>
+
+    <!-- Settings content -->
+    <div class="settings-content">
+
+      <!-- Time -->
+      <div id="tab-time" class="tab-content">
+        <div class="settings-section">
+          <div class="section-title">Time & Usuários</div>
+          <div class="section-desc">Gerencie os membros da equipe, seus cargos e acesso ao sistema. Cada usuário cadastrado recebe as missões diárias pelo WhatsApp.</div>
+          <div class="settings-card">
+            <div class="team-member header"><div></div><div>Membro</div><div>WhatsApp</div><div>Status</div><div></div></div>
+            <div class="team-member"><div class="m-avatar" style="background:linear-gradient(135deg,#22c55e,#16a34a)">AM</div><div><div class="m-name">Ana Martins</div><div class="m-role">Vendas SP</div></div><div style="font-size:12px;color:var(--muted)">(11) 99821-4432</div><div><span class="m-status m-ok">✓ Conectado</span></div><div><button class="icon-btn">✏️</button></div></div>
+            <div class="team-member"><div class="m-avatar" style="background:linear-gradient(135deg,#3b82f6,#1d4ed8)">CS</div><div><div class="m-name">Carlos Silva</div><div class="m-role">Trade Mktg</div></div><div style="font-size:12px;color:var(--muted)">(11) 98834-2210</div><div><span class="m-status m-ok">✓ Conectado</span></div><div><button class="icon-btn">✏️</button></div></div>
+            <div class="team-member"><div class="m-avatar" style="background:linear-gradient(135deg,#f59e0b,#d97706)">JR</div><div><div class="m-name">João Ramos</div><div class="m-role">Vendas RJ</div></div><div style="font-size:12px;color:var(--muted)">(21) 99102-8876</div><div><span class="m-status m-ok">✓ Conectado</span></div><div><button class="icon-btn">✏️</button></div></div>
+            <div class="team-member"><div class="m-avatar" style="background:linear-gradient(135deg,#ef4444,#b91c1c)">PL</div><div><div class="m-name">Paula Lima</div><div class="m-role">Key Account</div></div><div style="font-size:12px;color:var(--muted)">(11) 97743-5521</div><div><span class="m-status m-ok">✓ Conectado</span></div><div><button class="icon-btn">✏️</button></div></div>
+            <div class="team-member"><div class="m-avatar" style="background:linear-gradient(135deg,#8b5cf6,#6d28d9)">MF</div><div><div class="m-name">Marcos Freitas</div><div class="m-role">Distribuidores</div></div><div style="font-size:12px;color:var(--muted)">(11) 96654-3309</div><div><span class="m-status m-ok">✓ Conectado</span></div><div><button class="icon-btn">✏️</button></div></div>
+            <div class="team-member"><div class="m-avatar" style="background:linear-gradient(135deg,#64748b,#475569)">LN</div><div><div class="m-name">Luiza Neves</div><div class="m-role">E-commerce</div></div><div style="font-size:12px;color:var(--muted)">(11) 95512-7743</div><div><span class="m-status m-pend">⏳ Pendente</span></div><div><button class="icon-btn">✏️</button></div></div>
+            <div class="add-row" onclick="this.innerHTML='✓ Convite enviado!'">+ Adicionar membro</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- WhatsApp -->
+      <div id="tab-wpp" class="tab-content" style="display:none">
+        <div class="settings-section">
+          <div class="section-title">Conexão WhatsApp</div>
+          <div class="section-desc">O ExecutionOS usa WhatsApp Business para enviar missões diárias e receber registros da equipe automaticamente. Sem WhatsApp conectado, o sistema não funciona.</div>
+          <div class="wpp-connect">
+            <div class="wpp-status">
+              <div class="wpp-dot"></div>
+              <div><div class="wpp-status-text">WhatsApp conectado</div><div class="wpp-status-sub">Número ativo desde 01 Mai 2026</div></div>
+            </div>
+            <div class="wpp-number">+55 (11) 91234-5678</div>
+            <div class="wpp-actions">
+              <button class="btn-sm">📱 Testar envio</button>
+              <button class="btn-sm">🔄 Reconectar</button>
+              <button class="btn-sm danger">Desconectar</button>
+            </div>
+          </div>
+        </div>
+        <div class="settings-section">
+          <div class="section-title">Horários de envio</div>
+          <div class="section-desc">Configure quando o sistema envia as mensagens automáticas para a equipe.</div>
+          <div class="settings-card">
+            <div class="settings-row"><div class="settings-row-info"><div class="settings-row-label">Missão diária (manhã)</div><div class="settings-row-desc">Horário de envio das prioridades do dia para cada vendedor</div></div><div class="settings-control"><input class="s-input" type="time" value="08:00" style="width:120px"></div></div>
+            <div class="settings-row"><div class="settings-row-info"><div class="settings-row-label">Lembrete de tarefas pendentes</div><div class="settings-row-desc">Enviado quando o vendedor tem tarefas não registradas até esse horário</div></div><div class="settings-control"><input class="s-input" type="time" value="15:00" style="width:120px"></div></div>
+            <div class="settings-row"><div class="settings-row-info"><div class="settings-row-label">Resumo diário para o gestor</div><div class="settings-row-desc">Consolidado do dia enviado para você ao final do expediente</div></div><div class="settings-control"><input class="s-input" type="time" value="18:30" style="width:120px"></div></div>
+            <div class="settings-row"><div class="settings-row-info"><div class="settings-row-label">Enviar nos finais de semana</div><div class="settings-row-desc">Desative para pausar envios aos sábados e domingos</div></div><div class="settings-control"><div class="toggle" onclick="this.classList.toggle('on')"></div></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- JBPs -->
+      <div id="tab-jbp" class="tab-content" style="display:none">
+        <div class="settings-section">
+          <div class="section-title">JBPs & Indústrias Parceiras</div>
+          <div class="section-desc">Configure os JBPs ativos. Cada indústria tem suas métricas e indicadores específicos que serão usados para gerar os relatórios automáticos de prestação de contas.</div>
+          <div class="settings-card">
+            <div class="jbp-item"><div><div class="jbp-name">SC Johnson</div><div class="jbp-skus">Raid, Glade, Veja, Off!, Pato · 8 indicadores</div></div><div class="jbp-actions"><button class="btn-sm">Editar indicadores</button><button class="btn-sm">Ver relatório</button></div></div>
+            <div class="jbp-item"><div><div class="jbp-name">Unilever</div><div class="jbp-skus">Omo, Dove, Rexona, Comfort · 6 indicadores</div></div><div class="jbp-actions"><button class="btn-sm">Editar indicadores</button><button class="btn-sm">Ver relatório</button></div></div>
+            <div class="jbp-item"><div><div class="jbp-name">P&G</div><div class="jbp-skus">Ariel, Pantene, Gillette, Oral-B · 7 indicadores</div></div><div class="jbp-actions"><button class="btn-sm">Editar indicadores</button><button class="btn-sm">Ver relatório</button></div></div>
+            <div class="jbp-item"><div><div class="jbp-name">Nestlé</div><div class="jbp-skus">Kit Kat, Nescau, Nescafé, Leite Moça · 5 indicadores</div></div><div class="jbp-actions"><button class="btn-sm">Editar indicadores</button><button class="btn-sm">Ver relatório</button></div></div>
+            <div class="add-row" onclick="this.innerHTML='✓ Nova indústria adicionada!'">+ Adicionar indústria</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Notificações -->
+      <div id="tab-notif" class="tab-content" style="display:none">
+        <div class="settings-section">
+          <div class="section-title">Alertas & Notificações</div>
+          <div class="section-desc">Configure quando e como o sistema te alerta sobre o que está acontecendo na operação.</div>
+          <div class="settings-card">
+            <div class="settings-row"><div class="settings-row-info"><div class="settings-row-label">Vendedor sem registro até às 12h</div><div class="settings-row-desc">Alerta imediato quando alguém não registrou nenhuma atividade</div></div><div class="settings-control"><div class="toggle on" onclick="this.classList.toggle('on')"></div></div></div>
+            <div class="settings-row"><div class="settings-row-info"><div class="settings-row-label">Tarefa vencida sem conclusão</div><div class="settings-row-desc">Notificação quando prazo passa sem registro de conclusão</div></div><div class="settings-control"><div class="toggle on" onclick="this.classList.toggle('on')"></div></div></div>
+            <div class="settings-row"><div class="settings-row-info"><div class="settings-row-label">Verba acima de 90% utilizada</div><div class="settings-row-desc">Alerta antecipado antes de estourar o orçamento</div></div><div class="settings-control"><div class="toggle on" onclick="this.classList.toggle('on')"></div></div></div>
+            <div class="settings-row"><div class="settings-row-info"><div class="settings-row-label">Execução abaixo de 50% na semana</div><div class="settings-row-desc">Alerta de risco quando time está abaixo do ritmo esperado</div></div><div class="settings-control"><div class="toggle on" onclick="this.classList.toggle('on')"></div></div></div>
+            <div class="settings-row"><div class="settings-row-info"><div class="settings-row-label">Comprovação recebida</div><div class="settings-row-desc">Notificação toda vez que um vendedor envia uma foto ou documento</div></div><div class="settings-control"><div class="toggle" onclick="this.classList.toggle('on')"></div></div></div>
+            <div class="settings-row"><div class="settings-row-info"><div class="settings-row-label">Receber alertas por WhatsApp</div><div class="settings-row-desc">Enviar os alertas também para o seu WhatsApp além do painel</div></div><div class="settings-control"><div class="toggle on" onclick="this.classList.toggle('on')"></div></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Ciclo -->
+      <div id="tab-ciclo" class="tab-content" style="display:none">
+        <div class="settings-section">
+          <div class="section-title">Ciclo & Automações</div>
+          <div class="section-desc">Configure o comportamento do ciclo e as automações que o sistema executa sem intervenção manual.</div>
+          <div class="settings-card">
+            <div class="settings-row"><div class="settings-row-info"><div class="settings-row-label">Duração padrão do ciclo</div><div class="settings-row-desc">Período padrão para novos ciclos criados</div></div><div class="settings-control"><select class="s-select"><option>30 dias</option><option>15 dias</option><option>Semanal</option><option>Personalizado</option></select></div></div>
+            <div class="settings-row"><div class="settings-row-info"><div class="settings-row-label">Reagendamento automático</div><div class="settings-row-desc">Quando vendedor reporta impedimento, sistema reagenda automaticamente para próximo dia útil</div></div><div class="settings-control"><div class="toggle on" onclick="this.classList.toggle('on')"></div></div></div>
+            <div class="settings-row"><div class="settings-row-info"><div class="settings-row-label">Gerar relatório no fechamento</div><div class="settings-row-desc">Gerar relatórios de todos os JBPs automaticamente no último dia do ciclo</div></div><div class="settings-control"><div class="toggle on" onclick="this.classList.toggle('on')"></div></div></div>
+            <div class="settings-row"><div class="settings-row-info"><div class="settings-row-label">Idioma das mensagens WhatsApp</div><div class="settings-row-desc">Idioma usado nas mensagens automáticas enviadas para o time</div></div><div class="settings-control"><select class="s-select"><option>Português (BR)</option><option>Inglês</option><option>Espanhol</option></select></div></div>
+            <div class="settings-row"><div class="settings-row-info"><div class="settings-row-label">Comprovação obrigatória por padrão</div><div class="settings-row-desc">Novas tarefas exigem comprovação por padrão (pode ser alterado por tarefa)</div></div><div class="settings-control"><div class="toggle on" onclick="this.classList.toggle('on')"></div></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Conta -->
+      <div id="tab-conta" class="tab-content" style="display:none">
+        <div class="settings-section">
+          <div class="section-title">Conta & Plano</div>
+          <div class="section-desc">Informações da sua conta e detalhes do plano atual.</div>
+          <div class="settings-card">
+            <div class="settings-row"><div class="settings-row-info"><div class="settings-row-label">Empresa</div></div><div class="settings-control"><input class="s-input" value="Empresa Exemplo Ltda."></div></div>
+            <div class="settings-row"><div class="settings-row-info"><div class="settings-row-label">E-mail de acesso</div></div><div class="settings-control"><input class="s-input" value="rafael@empresa.com.br"></div></div>
+            <div class="settings-row"><div class="settings-row-info"><div class="settings-row-label">Plano atual</div><div class="settings-row-desc">Growth · até 15 usuários · R$997/mês</div></div><div class="settings-control"><button class="btn-primary" style="font-size:11px;padding:6px 14px;">Fazer upgrade</button></div></div>
+            <div class="settings-row"><div class="settings-row-info"><div class="settings-row-label">Próxima cobrança</div><div class="settings-row-desc">R$997,00 em 01 Jun 2026</div></div><div class="settings-control"><button class="btn-sm">Ver faturas</button></div></div>
+            <div class="settings-row"><div class="settings-row-info"><div class="settings-row-label">Usuários ativos</div><div class="settings-row-desc">6 de 15 usuários utilizados no plano Growth</div></div><div style="font-size:13px;font-weight:600;color:var(--green)">6 / 15</div></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</main>
+
+<script>
+function showTab(el, tab) {
+  document.querySelectorAll('.settings-nav-item').forEach(i => i.classList.remove('active'));
+  el.classList.add('active');
+  document.querySelectorAll('.tab-content').forEach(t => t.style.display = 'none');
+  document.getElementById('tab-' + tab).style.display = 'block';
+}
+function saveAll() {
+  const btn = event.target;
+  btn.textContent = '✓ Salvo!';
+  btn.style.background = '#16a34a';
+  setTimeout(() => { btn.textContent = '✓ Salvar alterações'; btn.style.background = ''; }, 2000);
+}
+</script>
+</body>
+</html>

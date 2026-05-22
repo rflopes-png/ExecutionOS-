@@ -1,0 +1,1626 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ExecutionOS — Gestão de Tarefas</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Syne:wght@600;700;800&display=swap');
+
+:root {
+  --bg: #0d0d0d;
+  --surface: #141414;
+  --surface2: #1a1a1a;
+  --surface3: #202020;
+  --border: #242424;
+  --border2: #2e2e2e;
+  --text: #e8e8e8;
+  --muted: #666;
+  --muted2: #444;
+  --green: #22c55e;
+  --green-dim: rgba(34,197,94,0.12);
+  --red: #ef4444;
+  --red-dim: rgba(239,68,68,0.12);
+  --yellow: #f59e0b;
+  --yellow-dim: rgba(245,158,11,0.12);
+  --blue: #3b82f6;
+  --blue-dim: rgba(59,130,246,0.12);
+  --purple: #a855f7;
+  --purple-dim: rgba(168,85,247,0.12);
+}
+
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { height: 100%; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  display: flex;
+  height: 100vh;
+  overflow: hidden;
+}
+
+/* Sidebar */
+.sidebar {
+  width: 220px;
+  min-width: 220px;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+}
+
+.sidebar-logo {
+  padding: 24px 20px 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+.logo-text {
+  font-family: 'Syne', sans-serif;
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.logo-text span { color: var(--green); }
+.logo-sub { font-size: 10px; color: var(--muted); letter-spacing: 0.08em; text-transform: uppercase; margin-top: 2px; }
+
+.sidebar-nav {
+  flex: 1;
+  padding: 16px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.nav-section {
+  font-size: 9px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--muted2);
+  padding: 12px 8px 6px;
+  font-weight: 600;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+  transition: all 0.15s;
+  position: relative;
+}
+
+.nav-item:hover { background: var(--surface2); color: var(--text); }
+.nav-item.active { background: var(--surface2); color: var(--text); }
+.nav-item.active::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 6px; bottom: 6px;
+  width: 2px;
+  background: var(--green);
+  border-radius: 2px;
+}
+
+.nav-icon { font-size: 15px; width: 18px; text-align: center; }
+
+.nav-badge {
+  margin-left: auto;
+  background: var(--red);
+  color: white;
+  font-size: 9px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 10px;
+}
+
+.sidebar-footer {
+  padding: 16px 12px;
+  border-top: 1px solid var(--border);
+}
+
+.user-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.user-avatar {
+  width: 30px;
+  height: 30px;
+  background: linear-gradient(135deg, #22c55e, #16a34a);
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 700;
+  color: white;
+  flex-shrink: 0;
+}
+
+.user-name { font-size: 12px; font-weight: 600; color: var(--text); }
+.user-role { font-size: 10px; color: var(--muted); }
+
+/* Main */
+.main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.topbar {
+  height: 56px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 28px;
+  background: var(--surface);
+  flex-shrink: 0;
+}
+
+.topbar-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.topbar-right { display: flex; align-items: center; gap: 10px; }
+
+.btn-primary {
+  background: var(--green);
+  color: #000;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 6px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: opacity 0.15s;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.btn-primary:hover { opacity: 0.85; }
+
+.btn-outline {
+  background: transparent;
+  color: var(--text);
+  border: 1px solid var(--border2);
+  padding: 8px 16px;
+  border-radius: 6px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.btn-outline:hover { background: var(--surface2); }
+
+/* Content */
+.content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 24px 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.content::-webkit-scrollbar { width: 4px; }
+.content::-webkit-scrollbar-track { background: transparent; }
+.content::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 4px; }
+
+/* Stats row */
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 10px;
+}
+
+.stat-chip {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  transition: border-color 0.15s;
+}
+
+.stat-chip:hover { border-color: var(--border2); }
+.stat-chip.active { border-color: var(--green); }
+
+.stat-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  flex-shrink: 0;
+}
+
+.stat-icon.all { background: var(--surface2); }
+.stat-icon.pending { background: var(--blue-dim); }
+.stat-icon.done { background: var(--green-dim); }
+.stat-icon.late { background: var(--red-dim); }
+.stat-icon.waiting { background: var(--yellow-dim); }
+
+.stat-num {
+  font-family: 'Syne', sans-serif;
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.stat-label {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+/* Toolbar */
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.search-wrap {
+  position: relative;
+  flex: 1;
+  min-width: 200px;
+}
+
+.search-icon {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.search-input {
+  width: 100%;
+  padding: 9px 14px 9px 36px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  outline: none;
+  transition: border-color 0.15s;
+}
+
+.search-input:focus { border-color: var(--border2); }
+.search-input::placeholder { color: var(--muted); }
+
+.filter-select {
+  padding: 9px 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12px;
+  outline: none;
+  cursor: pointer;
+}
+
+.filter-select option { background: var(--surface2); }
+
+/* Task table */
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.panel-header {
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.panel-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.task-table { width: 100%; }
+
+.task-row {
+  display: grid;
+  grid-template-columns: 20px 1fr 130px 120px 110px 100px 90px 44px;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--border);
+  transition: background 0.12s;
+  cursor: pointer;
+}
+
+.task-row:last-child { border-bottom: none; }
+.task-row:hover { background: var(--surface2); }
+
+.task-row.header {
+  font-size: 10px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-weight: 600;
+  cursor: default;
+  padding: 10px 20px;
+  background: var(--surface);
+}
+
+.task-row.header:hover { background: var(--surface); }
+
+/* Checkbox */
+.task-check {
+  width: 16px;
+  height: 16px;
+  border: 1.5px solid var(--border2);
+  border-radius: 4px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: all 0.15s;
+}
+
+.task-check:hover { border-color: var(--green); }
+.task-check.checked { background: var(--green); border-color: var(--green); }
+.task-check.checked::after { content: '✓'; color: #000; font-size: 10px; font-weight: 700; }
+
+/* Task info */
+.task-main { min-width: 0; }
+.task-title { font-size: 13px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.task-meta { font-size: 11px; color: var(--muted); margin-top: 2px; display: flex; align-items: center; gap: 6px; }
+.task-type-dot { width: 5px; height: 5px; border-radius: 50%; flex-shrink: 0; }
+
+/* Person chip */
+.person-chip {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.mini-avatar {
+  width: 22px;
+  height: 22px;
+  border-radius: 5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 9px;
+  font-weight: 700;
+  color: white;
+  flex-shrink: 0;
+}
+
+.person-chip-name { font-size: 12px; font-weight: 500; }
+
+/* Status badge */
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.status-badge::before {
+  content: '';
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.s-pending { background: var(--blue-dim); color: var(--blue); }
+.s-pending::before { background: var(--blue); }
+.s-done { background: var(--green-dim); color: var(--green); }
+.s-done::before { background: var(--green); }
+.s-late { background: var(--red-dim); color: var(--red); }
+.s-late::before { background: var(--red); }
+.s-waiting { background: var(--yellow-dim); color: var(--yellow); }
+.s-waiting::before { background: var(--yellow); }
+.s-rescheduled { background: var(--purple-dim); color: var(--purple); }
+.s-rescheduled::before { background: var(--purple); }
+
+/* Deadline */
+.deadline { font-size: 12px; font-weight: 500; }
+.deadline.late { color: var(--red); }
+.deadline.today { color: var(--yellow); }
+.deadline.ok { color: var(--muted); }
+
+/* Proof badge */
+.proof-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  color: var(--muted);
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  padding: 3px 8px;
+  border-radius: 4px;
+}
+
+.proof-badge.has-proof { color: var(--green); background: var(--green-dim); border-color: rgba(34,197,94,0.2); }
+
+/* Value */
+.task-value { font-size: 12px; font-weight: 600; }
+
+/* Action btn */
+.action-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  border: 1px solid var(--border2);
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  transition: all 0.15s;
+}
+
+.action-btn:hover { background: var(--surface2); color: var(--text); }
+
+/* Upload zone */
+.upload-zone {
+  border: 2px dashed var(--border2);
+  border-radius: 10px;
+  padding: 40px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s;
+  background: var(--surface);
+}
+
+.upload-zone:hover, .upload-zone.drag { border-color: var(--green); background: var(--green-dim); }
+.upload-zone-icon { font-size: 36px; margin-bottom: 12px; }
+.upload-zone-title { font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 700; margin-bottom: 6px; }
+.upload-zone-sub { font-size: 13px; color: var(--muted); margin-bottom: 20px; line-height: 1.5; }
+
+.template-download {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--green);
+  background: var(--green-dim);
+  border: 1px solid rgba(34,197,94,0.2);
+  padding: 7px 14px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: opacity 0.15s;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.template-download:hover { opacity: 0.8; }
+
+/* WhatsApp flow */
+.whatsapp-flow {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 20px;
+}
+
+.wpp-message {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  animation: fadeIn 0.3s ease both;
+}
+
+.wpp-message.from-vendor { flex-direction: row-reverse; }
+
+.wpp-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 700;
+  color: white;
+  flex-shrink: 0;
+}
+
+.wpp-bubble {
+  max-width: 320px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.wpp-message.from-system .wpp-bubble {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-top-left-radius: 3px;
+}
+
+.wpp-message.from-vendor .wpp-bubble {
+  background: rgba(34,197,94,0.15);
+  border: 1px solid rgba(34,197,94,0.25);
+  border-top-right-radius: 3px;
+}
+
+.wpp-time { font-size: 10px; color: var(--muted); margin-top: 4px; }
+.wpp-message.from-vendor .wpp-time { text-align: right; }
+
+/* Tabs */
+.tabs {
+  display: flex;
+  border-bottom: 1px solid var(--border);
+  padding: 0 20px;
+  gap: 0;
+}
+
+.tab {
+  padding: 12px 16px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  transition: all 0.15s;
+  margin-bottom: -1px;
+  white-space: nowrap;
+}
+
+.tab:hover { color: var(--text); }
+.tab.active { color: var(--text); border-bottom-color: var(--green); }
+
+.tab-pane { display: none; }
+.tab-pane.active { display: block; }
+
+/* Modal */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.75);
+  z-index: 200;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(4px);
+}
+
+.modal-overlay.open { display: flex; }
+
+.modal {
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-radius: 12px;
+  width: 560px;
+  max-height: 85vh;
+  overflow-y: auto;
+  animation: fadeIn 0.2s ease;
+}
+
+.modal-header {
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  background: var(--surface);
+  z-index: 1;
+}
+
+.modal-title { font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 700; }
+.modal-close { background: none; border: none; color: var(--muted); font-size: 20px; cursor: pointer; padding: 0 4px; line-height: 1; }
+.modal-close:hover { color: var(--text); }
+
+.modal-tabs {
+  display: flex;
+  border-bottom: 1px solid var(--border);
+  padding: 0 24px;
+}
+
+.modal-tab {
+  padding: 12px 14px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  transition: all 0.15s;
+  margin-bottom: -1px;
+}
+
+.modal-tab:hover { color: var(--text); }
+.modal-tab.active { color: var(--text); border-bottom-color: var(--green); }
+
+.modal-pane { display: none; padding: 24px; }
+.modal-pane.active { display: block; }
+
+.form-group { margin-bottom: 16px; }
+
+.form-label {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  margin-bottom: 7px;
+  display: block;
+}
+
+.form-input, .form-select, .form-textarea {
+  width: 100%;
+  padding: 10px 14px;
+  background: var(--surface2);
+  border: 1px solid var(--border2);
+  border-radius: 7px;
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  outline: none;
+  transition: border-color 0.15s;
+}
+
+.form-input:focus, .form-select:focus, .form-textarea:focus { border-color: var(--green); }
+.form-select option { background: var(--surface2); }
+.form-textarea { resize: vertical; min-height: 80px; line-height: 1.5; }
+
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.form-row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+
+.modal-footer {
+  padding: 16px 24px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  position: sticky;
+  bottom: 0;
+  background: var(--surface);
+}
+
+.btn-ghost {
+  padding: 9px 18px;
+  border-radius: 6px;
+  border: 1px solid var(--border2);
+  background: transparent;
+  color: var(--muted);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.btn-ghost:hover { background: var(--surface2); color: var(--text); }
+
+/* Upload steps */
+.upload-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.upload-step {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+}
+
+.step-num {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--surface2);
+  border: 1px solid var(--border2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--green);
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.step-content-title { font-size: 13px; font-weight: 600; margin-bottom: 3px; }
+.step-content-sub { font-size: 12px; color: var(--muted); line-height: 1.5; }
+
+/* File drop */
+.file-drop {
+  border: 2px dashed var(--border2);
+  border-radius: 8px;
+  padding: 28px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s;
+  margin-bottom: 16px;
+}
+
+.file-drop:hover { border-color: var(--green); background: var(--green-dim); }
+.file-drop-icon { font-size: 28px; margin-bottom: 8px; }
+.file-drop-text { font-size: 13px; color: var(--muted); }
+.file-drop-text strong { color: var(--text); }
+
+/* Preview table */
+.preview-table {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+  display: none;
+}
+
+.preview-table.visible { display: block; }
+
+.preview-row {
+  display: grid;
+  grid-template-columns: 1fr 100px 90px 80px;
+  gap: 8px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+  font-size: 12px;
+}
+
+.preview-row:last-child { border-bottom: none; }
+.preview-row.header { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; font-weight: 600; }
+
+/* Info box */
+.info-box {
+  background: var(--blue-dim);
+  border: 1px solid rgba(59,130,246,0.2);
+  border-radius: 8px;
+  padding: 14px 16px;
+  font-size: 12px;
+  color: #93c5fd;
+  line-height: 1.6;
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+
+.info-icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+
+/* WPP task creator */
+.wpp-creator {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.wpp-creator-header {
+  padding: 14px 16px;
+  background: #075e54;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.wpp-logo { font-size: 18px; }
+.wpp-creator-title { font-size: 13px; font-weight: 600; color: white; }
+.wpp-creator-sub { font-size: 11px; color: rgba(255,255,255,0.6); }
+
+.wpp-chat-area {
+  padding: 16px;
+  min-height: 200px;
+  background: #0a1929;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.wpp-creator-input {
+  display: flex;
+  gap: 8px;
+  padding: 12px 16px;
+  background: #1a1a2e;
+  border-top: 1px solid var(--border);
+  align-items: center;
+}
+
+.wpp-text-input {
+  flex: 1;
+  padding: 10px 14px;
+  background: var(--surface2);
+  border: 1px solid var(--border2);
+  border-radius: 20px;
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  outline: none;
+}
+
+.wpp-send-btn {
+  width: 36px;
+  height: 36px;
+  background: #075e54;
+  border: none;
+  border-radius: 50%;
+  color: white;
+  font-size: 16px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s;
+  flex-shrink: 0;
+}
+
+.wpp-send-btn:hover { background: #128c7e; }
+
+/* Detail panel */
+.detail-panel {
+  position: fixed;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: 380px;
+  background: var(--surface);
+  border-left: 1px solid var(--border);
+  z-index: 50;
+  transform: translateX(100%);
+  transition: transform 0.25s ease;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.detail-panel.open { transform: translateX(0); }
+
+.detail-header {
+  padding: 20px 20px 16px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.detail-title { font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 700; line-height: 1.3; max-width: 280px; }
+.detail-close { background: none; border: none; color: var(--muted); font-size: 18px; cursor: pointer; }
+
+.detail-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.detail-section-title {
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+
+.detail-field {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+}
+
+.detail-field:last-child { border-bottom: none; }
+.detail-field-label { color: var(--muted); }
+.detail-field-value { font-weight: 500; text-align: right; }
+
+/* Timeline */
+.timeline { display: flex; flex-direction: column; gap: 0; }
+
+.timeline-item {
+  display: flex;
+  gap: 12px;
+  padding-bottom: 16px;
+  position: relative;
+}
+
+.timeline-item::before {
+  content: '';
+  position: absolute;
+  left: 15px;
+  top: 28px;
+  bottom: 0;
+  width: 1px;
+  background: var(--border);
+}
+
+.timeline-item:last-child::before { display: none; }
+
+.timeline-dot {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  flex-shrink: 0;
+  background: var(--surface2);
+  border: 1px solid var(--border2);
+}
+
+.timeline-content { flex: 1; padding-top: 4px; }
+.timeline-text { font-size: 13px; line-height: 1.4; }
+.timeline-time { font-size: 11px; color: var(--muted); margin-top: 3px; }
+
+.proof-img {
+  width: 100%;
+  height: 100px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  margin-top: 8px;
+  cursor: pointer;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.task-row { animation: fadeIn 0.3s ease both; }
+</style>
+</head>
+<body>
+
+<!-- Sidebar -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-text">Execution<span>OS</span></div>
+    <div class="logo-sub">Painel do Gestor</div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section">Principal</div>
+    <div class="nav-item" onclick="setNav(this)"><span class="nav-icon">⬛</span> Dashboard</div>
+    <div class="nav-item" onclick="setNav(this)"><span class="nav-icon">👥</span> Time</div>
+    <div class="nav-item" onclick="setNav(this)"><span class="nav-icon">📋</span> Planejamento</div>
+    <div class="nav-item" onclick="setNav(this)"><span class="nav-icon">💰</span> Verba</div>
+    <div class="nav-section">Acompanhamento</div>
+    <div class="nav-item active" onclick="setNav(this)"><span class="nav-icon">✅</span> Tarefas</div>
+    <div class="nav-item" onclick="setNav(this)"><span class="nav-icon">⚡</span> Alertas <span class="nav-badge">3</span></div>
+    <div class="nav-item" onclick="setNav(this)"><span class="nav-icon">📊</span> Relatórios</div>
+    <div class="nav-item" onclick="setNav(this)"><span class="nav-icon">💬</span> WhatsApp</div>
+    <div class="nav-section">Config</div>
+    <div class="nav-item" onclick="setNav(this)"><span class="nav-icon">⚙️</span> Configurações</div>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="user-card">
+      <div class="user-avatar">RL</div>
+      <div>
+        <div class="user-name">Rafael Lopes</div>
+        <div class="user-role">Diretor Comercial</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- Main -->
+<main class="main">
+  <div class="topbar">
+    <div class="topbar-title">Gestão de Tarefas & Follow-up</div>
+    <div class="topbar-right">
+      <button class="btn-outline" onclick="openUploadModal()">📤 Subir Excel</button>
+      <button class="btn-outline" onclick="openWppModal()">💬 Criar via WhatsApp</button>
+      <button class="btn-primary" onclick="openNewTaskModal()">+ Nova Tarefa</button>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- Stats -->
+    <div class="stats-row">
+      <div class="stat-chip active" onclick="filterByStatus('all', this)">
+        <div class="stat-icon all">📋</div>
+        <div><div class="stat-num">47</div><div class="stat-label">Total</div></div>
+      </div>
+      <div class="stat-chip" onclick="filterByStatus('pending', this)">
+        <div class="stat-icon pending">⏳</div>
+        <div><div class="stat-num" style="color:var(--blue)">18</div><div class="stat-label">Em andamento</div></div>
+      </div>
+      <div class="stat-chip" onclick="filterByStatus('done', this)">
+        <div class="stat-icon done">✅</div>
+        <div><div class="stat-num" style="color:var(--green)">21</div><div class="stat-label">Concluídas</div></div>
+      </div>
+      <div class="stat-chip" onclick="filterByStatus('late', this)">
+        <div class="stat-icon late">🔴</div>
+        <div><div class="stat-num" style="color:var(--red)">5</div><div class="stat-label">Atrasadas</div></div>
+      </div>
+      <div class="stat-chip" onclick="filterByStatus('waiting', this)">
+        <div class="stat-icon waiting">🔄</div>
+        <div><div class="stat-num" style="color:var(--yellow)">3</div><div class="stat-label">Reagendadas</div></div>
+      </div>
+    </div>
+
+    <!-- Toolbar -->
+    <div class="toolbar">
+      <div class="search-wrap">
+        <span class="search-icon">🔍</span>
+        <input type="text" class="search-input" placeholder="Buscar tarefa, vendedor ou cliente..." oninput="searchTasks(this.value)">
+      </div>
+      <select class="filter-select" onchange="filterByPerson(this.value)">
+        <option value="">Todos do time</option>
+        <option>Ana Martins</option>
+        <option>Carlos Silva</option>
+        <option>João Ramos</option>
+        <option>Paula Lima</option>
+        <option>Marcos Freitas</option>
+        <option>Luiza Neves</option>
+      </select>
+      <select class="filter-select">
+        <option>Todos os tipos</option>
+        <option>Visita</option>
+        <option>Negociação</option>
+        <option>Trade Marketing</option>
+        <option>Comprovação</option>
+        <option>Follow-up</option>
+      </select>
+      <select class="filter-select">
+        <option>Todo o período</option>
+        <option>Hoje</option>
+        <option>Esta semana</option>
+        <option>Este mês</option>
+      </select>
+    </div>
+
+    <!-- Task Table -->
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title">📋 Tarefas do Ciclo — Maio 2026</div>
+        <div style="font-size:11px;color:var(--muted)">47 tarefas · <span style="color:var(--green)">21 concluídas</span></div>
+      </div>
+
+      <div class="task-table">
+        <div class="task-row header">
+          <div></div>
+          <div>Tarefa</div>
+          <div>Responsável</div>
+          <div>Status</div>
+          <div>Prazo</div>
+          <div>Comprovação</div>
+          <div>Verba</div>
+          <div></div>
+        </div>
+
+        <!-- Tasks -->
+        <div class="task-row" data-status="done" onclick="openDetail('Instalar display Raid — Supermercado Alfa')">
+          <div class="task-check checked" onclick="event.stopPropagation()"></div>
+          <div class="task-main">
+            <div class="task-title">Instalar display Raid — Supermercado Alfa</div>
+            <div class="task-meta"><div class="task-type-dot" style="background:var(--green)"></div>Trade Marketing · Zona Sul SP</div>
+          </div>
+          <div class="person-chip"><div class="mini-avatar" style="background:linear-gradient(135deg,#22c55e,#16a34a)">AM</div><div class="person-chip-name">Ana Martins</div></div>
+          <div><span class="status-badge s-done">Concluída</span></div>
+          <div class="deadline ok">19 Mai</div>
+          <div><span class="proof-badge has-proof">📎 2 fotos</span></div>
+          <div class="task-value">R$800</div>
+          <div><button class="action-btn" onclick="event.stopPropagation();openDetail('Instalar display Raid — Supermercado Alfa')">›</button></div>
+        </div>
+
+        <div class="task-row" data-status="late" onclick="openDetail('Negociar ponto extra — Atacadão Norte')">
+          <div class="task-check" onclick="event.stopPropagation()"></div>
+          <div class="task-main">
+            <div class="task-title">Negociar ponto extra — Atacadão Norte</div>
+            <div class="task-meta"><div class="task-type-dot" style="background:var(--red)"></div>Negociação · Zona Norte SP</div>
+          </div>
+          <div class="person-chip"><div class="mini-avatar" style="background:linear-gradient(135deg,#ef4444,#b91c1c)">PL</div><div class="person-chip-name">Paula Lima</div></div>
+          <div><span class="status-badge s-late">Atrasada</span></div>
+          <div class="deadline late">18 Mai ⚠️</div>
+          <div><span class="proof-badge">— sem comprov.</span></div>
+          <div class="task-value">R$1.200</div>
+          <div><button class="action-btn" onclick="event.stopPropagation();openDetail('Negociar ponto extra — Atacadão Norte')">›</button></div>
+        </div>
+
+        <div class="task-row" data-status="pending" onclick="openDetail('Confirmar pedido reposição — Mercado Central')">
+          <div class="task-check" onclick="event.stopPropagation()"></div>
+          <div class="task-main">
+            <div class="task-title">Confirmar pedido reposição — Mercado Central</div>
+            <div class="task-meta"><div class="task-type-dot" style="background:var(--blue)"></div>Visita · Rio de Janeiro</div>
+          </div>
+          <div class="person-chip"><div class="mini-avatar" style="background:linear-gradient(135deg,#f59e0b,#d97706)">JR</div><div class="person-chip-name">João Ramos</div></div>
+          <div><span class="status-badge s-pending">Em andamento</span></div>
+          <div class="deadline today">Hoje 18h</div>
+          <div><span class="proof-badge">— aguardando</span></div>
+          <div class="task-value">—</div>
+          <div><button class="action-btn" onclick="event.stopPropagation();openDetail('Confirmar pedido reposição — Mercado Central')">›</button></div>
+        </div>
+
+        <div class="task-row" data-status="done" onclick="openDetail('Foto execução PDV — Farmácia Drogasil Centro')">
+          <div class="task-check checked" onclick="event.stopPropagation()"></div>
+          <div class="task-main">
+            <div class="task-title">Foto execução PDV — Farmácia Drogasil Centro</div>
+            <div class="task-meta"><div class="task-type-dot" style="background:var(--green)"></div>Comprovação · São Paulo Centro</div>
+          </div>
+          <div class="person-chip"><div class="mini-avatar" style="background:linear-gradient(135deg,#3b82f6,#1d4ed8)">CS</div><div class="person-chip-name">Carlos Silva</div></div>
+          <div><span class="status-badge s-done">Concluída</span></div>
+          <div class="deadline ok">20 Mai</div>
+          <div><span class="proof-badge has-proof">📎 1 foto</span></div>
+          <div class="task-value">R$400</div>
+          <div><button class="action-btn" onclick="event.stopPropagation();openDetail('Foto execução PDV — Farmácia Drogasil Centro')">›</button></div>
+        </div>
+
+        <div class="task-row" data-status="waiting" onclick="openDetail('Apresentar proposta trade — Distribuidor ABC')">
+          <div class="task-check" onclick="event.stopPropagation()"></div>
+          <div class="task-main">
+            <div class="task-title">Apresentar proposta trade — Distribuidor ABC</div>
+            <div class="task-meta"><div class="task-type-dot" style="background:var(--purple)"></div>Negociação · Grande SP</div>
+          </div>
+          <div class="person-chip"><div class="mini-avatar" style="background:linear-gradient(135deg,#8b5cf6,#6d28d9)">MF</div><div class="person-chip-name">Marcos Freitas</div></div>
+          <div><span class="status-badge s-rescheduled">Reagendada</span></div>
+          <div class="deadline today">22 Mai</div>
+          <div><span class="proof-badge">— aguardando</span></div>
+          <div class="task-value">R$5.000</div>
+          <div><button class="action-btn" onclick="event.stopPropagation();openDetail('Apresentar proposta trade — Distribuidor ABC')">›</button></div>
+        </div>
+
+        <div class="task-row" data-status="late" onclick="openDetail('Ativar ação Glade — Hipermercado Extra')">
+          <div class="task-check" onclick="event.stopPropagation()"></div>
+          <div class="task-main">
+            <div class="task-title">Ativar ação Glade — Hipermercado Extra</div>
+            <div class="task-meta"><div class="task-type-dot" style="background:var(--red)"></div>Trade Marketing · ABC Paulista</div>
+          </div>
+          <div class="person-chip"><div class="mini-avatar" style="background:linear-gradient(135deg,#64748b,#475569)">LN</div><div class="person-chip-name">Luiza Neves</div></div>
+          <div><span class="status-badge s-late">Sem registro</span></div>
+          <div class="deadline late">20 Mai ⚠️</div>
+          <div><span class="proof-badge">— sem comprov.</span></div>
+          <div class="task-value">R$2.100</div>
+          <div><button class="action-btn" onclick="event.stopPropagation();openDetail('Ativar ação Glade — Hipermercado Extra')">›</button></div>
+        </div>
+
+        <div class="task-row" data-status="pending" onclick="openDetail('Follow-up aprovação verba — Gerente Regional')">
+          <div class="task-check" onclick="event.stopPropagation()"></div>
+          <div class="task-main">
+            <div class="task-title">Follow-up aprovação verba — Gerente Regional</div>
+            <div class="task-meta"><div class="task-type-dot" style="background:var(--blue)"></div>Follow-up interno · São Paulo</div>
+          </div>
+          <div class="person-chip"><div class="mini-avatar" style="background:linear-gradient(135deg,#22c55e,#16a34a)">AM</div><div class="person-chip-name">Ana Martins</div></div>
+          <div><span class="status-badge s-pending">Aguard. resposta</span></div>
+          <div class="deadline today">Hoje</div>
+          <div><span class="proof-badge">— aguardando</span></div>
+          <div class="task-value">—</div>
+          <div><button class="action-btn" onclick="event.stopPropagation();openDetail('Follow-up aprovação verba — Gerente Regional')">›</button></div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<!-- Detail Panel -->
+<div class="detail-panel" id="detailPanel">
+  <div class="detail-header">
+    <div class="detail-title" id="detailTitle">—</div>
+    <button class="detail-close" onclick="closeDetail()">×</button>
+  </div>
+  <div class="detail-body">
+    <div>
+      <div class="detail-section-title">Detalhes</div>
+      <div class="detail-field"><span class="detail-field-label">Responsável</span><span class="detail-field-value">Ana Martins</span></div>
+      <div class="detail-field"><span class="detail-field-label">Cliente</span><span class="detail-field-value">Supermercado Alfa</span></div>
+      <div class="detail-field"><span class="detail-field-label">Tipo</span><span class="detail-field-value">Trade Marketing</span></div>
+      <div class="detail-field"><span class="detail-field-label">Prazo</span><span class="detail-field-value" style="color:var(--green)">19 Mai — Concluída</span></div>
+      <div class="detail-field"><span class="detail-field-label">Verba</span><span class="detail-field-value">R$ 800,00</span></div>
+    </div>
+    <div>
+      <div class="detail-section-title">Comprovações recebidas</div>
+      <div class="proof-img">📸</div>
+      <div style="font-size:11px;color:var(--muted);margin-top:6px">Foto enviada via WhatsApp · 19 Mai às 10:34</div>
+    </div>
+    <div>
+      <div class="detail-section-title">Histórico de follow-up</div>
+      <div class="timeline">
+        <div class="timeline-item">
+          <div class="timeline-dot">📋</div>
+          <div class="timeline-content">
+            <div class="timeline-text">Tarefa criada e missão enviada via WhatsApp</div>
+            <div class="timeline-time">19 Mai · 08:00</div>
+          </div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-dot">✅</div>
+          <div class="timeline-content">
+            <div class="timeline-text">Check-in confirmado — chegou ao cliente</div>
+            <div class="timeline-time">19 Mai · 09:12</div>
+          </div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-dot">📸</div>
+          <div class="timeline-content">
+            <div class="timeline-text">Foto de comprovação recebida e aprovada</div>
+            <div class="timeline-time">19 Mai · 10:34</div>
+          </div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-dot" style="background:var(--green-dim);border-color:rgba(34,197,94,0.3)">🎯</div>
+          <div class="timeline-content">
+            <div class="timeline-text" style="color:var(--green);font-weight:600">Tarefa concluída com comprovação</div>
+            <div class="timeline-time">19 Mai · 10:34</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Upload Excel -->
+<div class="modal-overlay" id="uploadModal" onclick="closeOnOutside(event,'uploadModal')">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">📤 Subir Tarefas em Massa</div>
+      <button class="modal-close" onclick="closeModal('uploadModal')">×</button>
+    </div>
+    <div style="padding:24px;display:flex;flex-direction:column;gap:20px;">
+
+      <div class="info-box">
+        <span class="info-icon">ℹ️</span>
+        <div>Você pode subir uma planilha Excel com todas as tarefas do ciclo de uma vez. O sistema processa automaticamente e envia as missões para cada vendedor via WhatsApp.</div>
+      </div>
+
+      <div class="upload-steps">
+        <div class="upload-step">
+          <div class="step-num">1</div>
+          <div>
+            <div class="step-content-title">Baixe o template</div>
+            <div class="step-content-sub">Use o modelo padrão com as colunas corretas: Vendedor, Cliente, Tarefa, Tipo, Prazo, Verba, Comprovação.</div>
+            <br>
+            <a class="template-download" onclick="downloadTemplate()">⬇️ Baixar template Excel</a>
+          </div>
+        </div>
+        <div class="upload-step">
+          <div class="step-num">2</div>
+          <div>
+            <div class="step-content-title">Preencha com suas tarefas</div>
+            <div class="step-content-sub">Adicione quantas linhas quiser. Uma linha = uma tarefa. Pode ter centenas de tarefas no mesmo arquivo.</div>
+          </div>
+        </div>
+        <div class="upload-step">
+          <div class="step-num">3</div>
+          <div>
+            <div class="step-content-title">Faça o upload</div>
+            <div class="step-content-sub">O sistema valida os dados, mostra um preview e você confirma o envio das missões.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="file-drop" onclick="simulateUpload()" id="fileDrop">
+        <div class="file-drop-icon">📁</div>
+        <div class="file-drop-text"><strong>Clique para selecionar</strong> ou arraste o arquivo aqui<br>Aceita .xlsx e .csv</div>
+      </div>
+
+      <div class="preview-table" id="previewTable">
+        <div class="preview-row header">
+          <div>Tarefa</div>
+          <div>Vendedor</div>
+          <div>Prazo</div>
+          <div>Verba</div>
+        </div>
+        <div class="preview-row">
+          <div style="font-size:11px">Visita Supermercado BH Norte</div>
+          <div style="font-size:11px">João Ramos</div>
+          <div style="font-size:11px">22 Mai</div>
+          <div style="font-size:11px">—</div>
+        </div>
+        <div class="preview-row">
+          <div style="font-size:11px">Instalar display Raid SP</div>
+          <div style="font-size:11px">Ana Martins</div>
+          <div style="font-size:11px">23 Mai</div>
+          <div style="font-size:11px">R$600</div>
+        </div>
+        <div class="preview-row">
+          <div style="font-size:11px">Follow-up proposta trade</div>
+          <div style="font-size:11px">Marcos Freitas</div>
+          <div style="font-size:11px">24 Mai</div>
+          <div style="font-size:11px">R$3.200</div>
+        </div>
+        <div class="preview-row" style="background:var(--green-dim)">
+          <div style="font-size:11px;color:var(--green);font-weight:600" colspan="4">✓ 38 tarefas válidas · 0 erros · Pronto para importar</div>
+          <div></div><div></div><div></div>
+        </div>
+      </div>
+
+    </div>
+    <div class="modal-footer">
+      <button class="btn-ghost" onclick="closeModal('uploadModal')">Cancelar</button>
+      <button class="btn-primary" id="importBtn" onclick="confirmImport()" style="display:none">✓ Importar 38 tarefas e enviar missões</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: WhatsApp task -->
+<div class="modal-overlay" id="wppModal" onclick="closeOnOutside(event,'wppModal')">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">💬 Criar Tarefa via WhatsApp</div>
+      <button class="modal-close" onclick="closeModal('wppModal')">×</button>
+    </div>
+    <div style="padding:24px;display:flex;flex-direction:column;gap:16px;">
+      <div class="info-box">
+        <span class="info-icon">💬</span>
+        <div>Você pode criar uma tarefa mandando uma mensagem para o sistema. Ele interpreta o texto e cria a tarefa automaticamente — sem abrir o painel.</div>
+      </div>
+      <div class="wpp-creator">
+        <div class="wpp-creator-header">
+          <span class="wpp-logo">💬</span>
+          <div>
+            <div class="wpp-creator-title">ExecutionOS Bot</div>
+            <div class="wpp-creator-sub">Gestor → Sistema</div>
+          </div>
+        </div>
+        <div class="wpp-chat-area" id="wppChatArea">
+          <div class="wpp-message from-system">
+            <div class="wpp-avatar" style="background:#075e54">🤖</div>
+            <div>
+              <div class="wpp-bubble">Olá Rafael. Para criar uma tarefa, me mande uma mensagem com: quem, o que fazer, onde e quando. Exemplo: <em>"João visitar Supermercado Alfa amanhã e negociar ponto extra de Raid"</em></div>
+              <div class="wpp-time">agora</div>
+            </div>
+          </div>
+        </div>
+        <div class="wpp-creator-input">
+          <input type="text" class="wpp-text-input" id="wppInput" placeholder="Digite sua instrução em linguagem natural..." onkeydown="if(event.key==='Enter')sendWppTask()">
+          <button class="wpp-send-btn" onclick="sendWppTask()">➤</button>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-ghost" onclick="closeModal('wppModal')">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Nova Tarefa Manual -->
+<div class="modal-overlay" id="newTaskModal" onclick="closeOnOutside(event,'newTaskModal')">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">+ Nova Tarefa</div>
+      <button class="modal-close" onclick="closeModal('newTaskModal')">×</button>
+    </div>
+    <div style="padding:24px;">
+      <div class="form-group">
+        <label class="form-label">Título da tarefa</label>
+        <input type="text" class="form-input" placeholder="Ex: Negociar ponto extra de Raid no Supermercado X">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Responsável</label>
+          <select class="form-select">
+            <option>Ana Martins</option>
+            <option>Carlos Silva</option>
+            <option>João Ramos</option>
+            <option>Paula Lima</option>
+            <option>Marcos Freitas</option>
+            <option>Luiza Neves</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Tipo</label>
+          <select class="form-select">
+            <option>Visita</option>
+            <option>Negociação</option>
+            <option>Trade Marketing</option>
+            <option>Comprovação</option>
+            <option>Follow-up</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Prazo</label>
+          <input type="date" class="form-input" value="2026-05-22">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Verba alocada</label>
+          <input type="text" class="form-input" placeholder="R$ 0,00">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Cliente / Local</label>
+        <input type="text" class="form-input" placeholder="Ex: Supermercado Alfa — Zona Sul SP">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Comprovação necessária</label>
+        <select class="form-select">
+          <option>Foto de execução</option>
+          <option>Foto de documento / nota</option>
+          <option>Geolocalização</option>
+          <option>Confirmação de texto</option>
+          <option>Sem comprovação</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Recorrência</label>
+        <select class="form-select">
+          <option>Única</option>
+          <option>Semanal</option>
+          <option>Quinzenal</option>
+          <option>Todo o ciclo (30 dias)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Instrução para o vendedor</label>
+        <textarea class="form-textarea" placeholder="Mensagem que será enviada via WhatsApp junto com a missão..."></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-ghost" onclick="closeModal('newTaskModal')">Cancelar</button>
+      <button class="btn-primary" onclick="saveNewTask()">✓ Criar e enviar missão</button>
+    </div>
+  </div>
+</div>
+
+<script>
+function setNav(el) {
+  document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function filterByStatus(status, chip) {
+  document.querySelectorAll('.stat-chip').forEach(c => c.classList.remove('active'));
+  chip.classList.add('active');
+  const rows = document.querySelectorAll('.task-row:not(.header)');
+  rows.forEach(row => {
+    if (status === 'all') { row.style.display = ''; return; }
+    row.style.display = row.dataset.status === status ? '' : 'none';
+  });
+}
+
+function searchTasks(val) {
+  const q = val.toLowerCase();
+  document.querySelectorAll('.task-row:not(.header)').forEach(row => {
+    const text = row.textContent.toLowerCase();
+    row.style.display = text.includes(q) ? '' : 'none';
+  });
+}
+
+function filterByPerson(name) {
+  document.querySelectorAll('.task-row:not(.header)').forEach(row => {
+    if (!name) { row.style.display = ''; return; }
+    row.style.display = row.textContent.includes(name) ? '' : 'none';
+  });
+}
+
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+function closeOnOutside(e, id) { if (e.target === document.getElementById(id)) closeModal(id); }
+
+function openUploadModal() { openModal('uploadModal'); }
+function openWppModal() { openModal('wppModal'); }
+function openNewTaskModal() { openModal('newTaskModal'); }
+
+function simulateUpload() {
+  const drop = document.getElementById('fileDrop');
+  drop.innerHTML = '<div class="file-drop-icon">⏳</div><div class="file-drop-text">Processando arquivo...</div>';
+  setTimeout(() => {
+    drop.innerHTML = '<div class="file-drop-icon">✅</div><div class="file-drop-text" style="color:var(--green)"><strong>tarefas_maio_2026.xlsx</strong> carregado com sucesso</div>';
+    document.getElementById('previewTable').classList.add('visible');
+    document.getElementById('importBtn').style.display = 'flex';
+  }, 1200);
+}
+
+function downloadTemplate() {
+  const btn = event.target;
+  btn.textContent = '✓ Template baixado!';
+  setTimeout(() => btn.textContent = '⬇️ Baixar template Excel', 2000);
+}
+
+function confirmImport() {
+  const btn = document.getElementById('importBtn');
+  btn.textContent = '⏳ Importando e enviando...';
+  setTimeout(() => {
+    btn.textContent = '✓ 38 tarefas importadas!';
+    btn.style.background = '#16a34a';
+    setTimeout(() => closeModal('uploadModal'), 1500);
+  }, 1500);
+}
+
+function sendWppTask() {
+  const input = document.getElementById('wppInput');
+  const msg = input.value.trim();
+  if (!msg) return;
+  const chat = document.getElementById('wppChatArea');
+
+  // User message
+  const userMsg = document.createElement('div');
+  userMsg.className = 'wpp-message from-vendor';
+  userMsg.innerHTML = `<div class="wpp-avatar" style="background:linear-gradient(135deg,#22c55e,#16a34a)">RL</div><div><div class="wpp-bubble">${msg}</div><div class="wpp-time">agora</div></div>`;
+  chat.appendChild(userMsg);
+  input.value = '';
+  chat.scrollTop = chat.scrollHeight;
+
+  // System processing
+  setTimeout(() => {
+    const sysMsg = document.createElement('div');
+    sysMsg.className = 'wpp-message from-system';
+    sysMsg.innerHTML = `<div class="wpp-avatar" style="background:#075e54">🤖</div><div><div class="wpp-bubble">⏳ Interpretando sua instrução...</div><div class="wpp-time">agora</div></div>`;
+    chat.appendChild(sysMsg);
+    chat.scrollTop = chat.scrollHeight;
+
+    setTimeout(() => {
+      sysMsg.querySelector('.wpp-bubble').innerHTML = `✅ <strong>Tarefa criada!</strong><br><br>📋 <strong>${msg}</strong><br><br>Confirme os detalhes:<br>• Responsável: detectado automaticamente<br>• Prazo: amanhã<br>• Comprovação: foto de execução<br><br>Missão será enviada via WhatsApp. Confirma? Responda <strong>SIM</strong> ou <strong>EDITAR</strong>`;
+      chat.scrollTop = chat.scrollHeight;
+    }, 1000);
+  }, 600);
+}
+
+function openDetail(title) {
+  document.getElementById('detailTitle').textContent = title;
+  document.getElementById('detailPanel').classList.add('open');
+}
+
+function closeDetail() {
+  document.getElementById('detailPanel').classList.remove('open');
+}
+
+function saveNewTask() {
+  const btn = event.target;
+  btn.textContent = '⏳ Criando...';
+  setTimeout(() => {
+    btn.textContent = '✓ Missão enviada via WhatsApp!';
+    btn.style.background = '#16a34a';
+    setTimeout(() => {
+      closeModal('newTaskModal');
+      btn.textContent = '✓ Criar e enviar missão';
+      btn.style.background = '';
+    }, 1500);
+  }, 800);
+}
+</script>
+</body>
+</html>
